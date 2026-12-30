@@ -1,0 +1,413 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Tiny Voca Voice Creator</string>
+    <string name="about">About</string>
+    <string name="back">Back</string>
+    <string name="version">Version: %1$s</string>
+    <string name="about_purpose">This app lets you create your own voice.</string>
+    <string name="about_permission">Please use this app only with your own voice or the voice of a person who allowed you to use it.</string>
+    <string name="about_beta">This app is a beta version. Something may still go wrong, and most languages have not been judged by their speakers yet.</string>
+
+    <string name="settings">Settings</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove">Remove</string>
+
+    <string name="instructions_intro">To create your own voice, you will need to record your voice in a quiet room with no background noise.</string>
+    <string-array name="instructions">
+        <item>Your voice should always be the same: the same speed, the same loudness and the same mood.</item>
+        <item>Hold the phone at the same distance every time, about 20 centimeters from your mouth and a little to the side.</item>
+        <item>Turn off fans, music and notifications. Rooms with carpets and curtains sound better than empty ones.</item>
+        <item>Read each sentence exactly as it is written, naturally and clearly.</item>
+        <item>If you use a screen reader, use headphones, so that it is not heard in the recordings.</item>
+        <item>If you make a mistake, record the sentence again. Take a break when your voice gets tired.</item>
+    </string-array>
+    <string name="choose_quality">Choose voice quality</string>
+    <string name="quality_about">The more you record, the better your voice will sound. You can start with low and record more later: your recordings stay.</string>
+    <string name="quality_test">Test</string>
+    <string name="quality_test_amount">%1$d sentences, about a minute of speech. Only to try the app, too little for a good voice.</string>
+    <string name="quality_low">Low</string>
+    <string name="quality_medium">Medium</string>
+    <string name="quality_high">High</string>
+    <!-- sentences, minutes -->
+    <string name="quality_amount">%1$d sentences, about %2$d minutes of speech</string>
+
+    <string name="voice_creator">Voice creator</string>
+    <string name="recorded_of">%1$d/%2$d sentences are recorded</string>
+    <string name="not_recorded">Not recorded</string>
+    <string name="skipped">Skipped</string>
+    <string name="recorded_seconds">Recorded, %1$.1f seconds</string>
+    <string name="get_ready">Speak after the beep</string>
+    <string name="recording">Recording</string>
+    <string name="playing">Playing</string>
+    <string name="how_to_record">Press Listen to the sentence to hear what to say. Then press Record, wait for the beep and say it. Press Stop at the end.</string>
+    <string name="reading">Reading the sentence aloud</string>
+    <string name="listen_sentence">Listen to the sentence</string>
+    <string name="unread">The sentence can\'t be read aloud</string>
+    <string name="unread_not_installed">Sentences are read by the app Tiny Voca Fast, which is not installed. Install it, download a voice for your language in it, and come back.</string>
+    <!-- language -->
+    <string name="unread_no_voice">Tiny Voca Fast has no voice for this language yet: %1$s. Open it, download a voice, and come back.</string>
+    <string name="unread_failed">Tiny Voca Fast did not answer. Open it once, check that a voice is downloaded, and try again.</string>
+    <string name="download_app">Download Tiny Voca Fast</string>
+    <string name="open_app">Open Tiny Voca Fast</string>
+    <string name="close">Close</string>
+    <string name="record">Record</string>
+    <string name="record_again">Record again</string>
+    <string name="stop">Stop</string>
+    <string name="listen">Listen</string>
+    <string name="next">Next</string>
+    <string name="skip">Skip</string>
+    <!-- What a screen reader says for the buttons Back and Skip -->
+    <string name="back_to_sentence">Back to the previous sentence</string>
+    <string name="skip_sentence">Skip this sentence</string>
+    <string name="microphone_needed">The app needs the microphone to record your voice. Please allow it in the phone\'s settings for this app.</string>
+    <string name="recorder_failed">That didn\'t work. Another app may be using the microphone. Please try again.</string>
+
+    <string name="finish">Finish</string>
+    <string name="all_done">All sentences are done. Press Finish.</string>
+    <!-- sentences, minutes, seconds -->
+    <string name="finished">Recorded sentences: %1$d. Length with pauses: %2$d min %3$d s.</string>
+    <string name="finished_skipped">Skipped sentences: %1$d. You can go back and record them.</string>
+    <string name="zip_about">Save your recordings and their sentences as one ZIP file, each in the version you chose. A voice can be trained from it on Kaggle.</string>
+    <string name="save_zip">Save as a ZIP file</string>
+    <string name="zip_progress">Saving: %1$d of %2$d</string>
+    <string name="zip_saved">The ZIP file is saved. Your recordings also stay in the app.</string>
+    <string name="zip_failed">The ZIP file could not be saved. Is there enough free space? Please try again.</string>
+
+    <string name="check_good">Sound check: good. Loud enough, little noise, nothing cut off.</string>
+    <string name="check_fair">Sound check: usable, but it could be better.</string>
+    <string name="check_bad">Sound check: please record this sentence again.</string>
+    <string name="check_no_speech">No speech was heard. Speak after the beep, and check that nothing covers the microphone.</string>
+    <string name="check_too_quiet">Too quiet. Speak a little louder or hold the phone closer.</string>
+    <string name="check_too_loud">Too loud, the sound is distorted. Hold the phone a little further away.</string>
+    <string name="check_noisy">Too much background noise. Find a quieter place, or turn off fans and other devices.</string>
+    <string name="check_some_noise">There is some background noise.</string>
+    <string name="check_start_cut">The beginning may be cut off. Wait a moment after the beep before you speak.</string>
+    <string name="check_end_cut">The end may be cut off. Wait a moment before you press Stop.</string>
+    <string name="check_too_short">Very short for this sentence. Did you read all of it?</string>
+    <string name="check_too_long">Very long for this sentence. Check that no other speech or long pause is in it.</string>
+
+    <string name="compare">Compare versions</string>
+    <string name="compare_about">Processed: the pauses before and after the sentence are cut, low rumble is removed, and the loudness is evened out. Original: just as you recorded it.</string>
+    <string name="listen_processed">Listen to processed</string>
+    <string name="listen_original">Listen to original</string>
+    <string name="choose_version">Use this version for the voice</string>
+    <string name="processed">Processed</string>
+    <string name="original">Original</string>
+    <string name="done">Done</string>
+    <string name="play_failed">The recording could not be played. Please try again.</string>
+
+    <!-- The four buttons at the bottom -->
+    <string name="voices">Voices</string>
+    <string name="create_voice">Create a voice</string>
+    <string name="kaggle">Kaggle</string>
+
+    <string name="no_voices">You have no voices yet.</string>
+    <!-- name, language -->
+    <string name="name_language">%1$s, %2$s</string>
+    <!-- how it is created, language, how far it is -->
+    <string name="voice_summary">%1$s, %2$s. %3$s</string>
+    <plurals name="voice_recorded">
+        <item quantity="one">%1$d sentence recorded.</item>
+        <item quantity="other">%1$d sentences recorded.</item>
+    </plurals>
+    <string name="voice_recorded_of">%1$d of %2$d sentences recorded.</string>
+    <string name="voice_described">Description saved.</string>
+    <string name="voice_from_before">My %1$s voice</string>
+
+    <string name="choose_kind">Choose how you would like to create a voice</string>
+    <string name="kind_clone">Clone your own voice</string>
+    <string name="kind_clone_about">Read 20 sentences.</string>
+    <string name="kind_clone_short">Cloned</string>
+    <string name="kind_old">Clone a voice from old recordings</string>
+    <string name="kind_old_about">Choose voice messages, videos or other recordings. Nobody has to read anything, so it also works for people who cannot speak any more.</string>
+    <string name="kind_old_short">From old recordings</string>
+    <string name="kind_description">Create a voice from a description</string>
+    <string name="kind_description_about">Describe in words how the voice should sound.</string>
+    <string name="kind_description_short">From a description</string>
+    <string name="kind_recordings">Record all sentences yourself</string>
+    <string name="kind_recordings_about">Read 250 to 2000 sentences. No cloning.</string>
+    <string name="kind_recordings_short">Recorded</string>
+    <string name="quality_clone">Clone</string>
+
+    <string name="voice_name">Name of the voice</string>
+    <string name="voice_language">Language</string>
+    <string name="voice_description">Description</string>
+    <string name="voice_description_example">For example: a man, about 40 years old, a calm and soft voice, a clear narrator.</string>
+    <string name="consent">This is my own voice, or the voice of a person who allowed me to clone it.</string>
+    <string name="missing_name">Please enter a name.</string>
+    <string name="missing_description">Please enter a description.</string>
+    <string name="missing_consent">Please confirm that you are allowed to clone this voice.</string>
+    <string name="continue_button">Continue</string>
+
+    <string name="how_to_read">How to record</string>
+    <string name="start_recording">Record the sentences</string>
+    <string name="continue_recording">Continue recording</string>
+    <string name="edit_description">Change the description</string>
+    <string name="not_built">This is a draft: the app cannot make the voice on Kaggle yet.</string>
+    <string name="more_options">More options</string>
+    <string name="edit">Edit</string>
+    <!-- what a long press on a voice does; TalkBack says "double-tap and hold to …" -->
+    <string name="edit_or_delete">edit or delete</string>
+    <!-- name of the voice -->
+    <string name="edit_voice">Edit %1$s</string>
+    <string name="language_fixed">The language cannot be changed any more, because this voice has recordings in it.</string>
+    <string name="delete_voice">Delete this voice</string>
+    <string name="delete_question">Delete %1$s?</string>
+    <string name="delete_about">Its recordings and its description are deleted too. This cannot be undone. What was sent to Kaggle stays in your Kaggle account.</string>
+    <string name="delete">Delete</string>
+
+    <string name="token_first">Please add a Kaggle token first.</string>
+    <!-- user name on Kaggle -->
+    <string name="signed_in">Kaggle account: %1$s</string>
+    <string name="add_token">Add a token</string>
+    <string name="kaggle_loading">Asking Kaggle…</string>
+    <!-- hours left, hours in a week -->
+    <string name="hours_left">You have %1$s of %2$s hours left this week.</string>
+    <string name="hours_renew">The hours are renewed on %1$s.</string>
+    <string name="kaggle_wrong_token">Kaggle did not accept the token. Please check it in the settings.</string>
+    <string name="kaggle_no_connection">Kaggle could not be reached. Is the phone connected to the internet?</string>
+    <string name="kaggle_failed">Kaggle did not answer as expected. Please try again later.</string>
+    <string name="refresh">Check again</string>
+
+    <string name="token">Kaggle token</string>
+    <string name="token_about">Needed for creating voices. Your token stays on your device and is sent only to Kaggle.</string>
+    <string name="token_set">A token is saved.</string>
+    <string name="token_not_set">No token is saved.</string>
+    <string name="show_token">Show the token</string>
+    <string name="get_token">Get a token on kaggle.com</string>
+    <string name="export_logs">Export logs</string>
+    <string name="export_logs_about">Save them as a text file.</string>
+    <string name="copy_logs">Copy logs</string>
+    <string name="copy_logs_about">Copy them to the clipboard.</string>
+    <string name="logs_copied">The logs are copied.</string>
+    <string name="share_kaggle_logs">Share logs</string>
+    <string name="share_logs">Share logs with the developer</string>
+    <string name="share_logs_about">You choose the app to send them with. Logs name your phone model and the errors, never your token, recordings or descriptions.</string>
+    <string name="logs_saved">The logs are saved.</string>
+    <string name="logs_failed">The logs could not be saved.</string>
+    <string name="telegram">Telegram channel</string>
+    <string name="github">Project on GitHub</string>
+
+    <string name="language_is">Language:</string>
+    <string name="search_languages">Search languages</string>
+    <string name="clear_search">Clear search</string>
+    <string name="nothing_found">No languages found</string>
+    <string name="about_sentences">The sentences to read, except the English and Russian ones, are from the FLEURS dataset by Google, licensed under CC BY 4.0. A few are corrected.</string>
+    <string name="arabic">Arabic</string>
+    <string name="burmese">Burmese</string>
+    <string name="chinese">Chinese</string>
+    <string name="danish">Danish</string>
+    <string name="dutch">Dutch</string>
+    <string name="english">English</string>
+    <string name="finnish">Finnish</string>
+    <string name="french">French</string>
+    <string name="german">German</string>
+    <string name="greek">Greek</string>
+    <string name="hebrew">Hebrew</string>
+    <string name="hindi">Hindi</string>
+    <string name="indonesian">Indonesian</string>
+    <string name="italian">Italian</string>
+    <string name="japanese">Japanese</string>
+    <string name="khmer">Khmer</string>
+    <string name="korean">Korean</string>
+    <string name="lao">Lao</string>
+    <string name="malay">Malay</string>
+    <string name="norwegian">Norwegian</string>
+    <string name="polish">Polish</string>
+    <string name="portuguese">Portuguese</string>
+    <string name="russian">Russian</string>
+    <string name="spanish">Spanish</string>
+    <string name="swahili">Swahili</string>
+    <string name="swedish">Swedish</string>
+    <string name="tagalog">Tagalog</string>
+    <string name="thai">Thai</string>
+    <string name="turkish">Turkish</string>
+    <string name="vietnamese">Vietnamese</string>
+
+    <string name="clone_about">When the sentences are recorded, Kaggle can clone your voice and read a few test sentences with it.</string>
+    <string name="clone_start">Make test sentences</string>
+    <string name="clone_again">Make them again</string>
+    <string name="clone_retry">Try again</string>
+    <string name="clone_too_few">Please record at least %1$d sentences first.</string>
+    <string name="clone_question">Send the recordings to Kaggle?</string>
+    <string name="clone_question_about">%1$d recordings go to your own Kaggle account. The dataset and the script there are private. It takes about 10 minutes, or longer when Kaggle is busy, and uses some of your GPU hours.</string>
+    <string name="clone_send">Send</string>
+    <string name="clone_sending">Sending the recordings to Kaggle. Please keep the app open.</string>
+    <string name="clone_waiting">Your recordings are on Kaggle and wait in its queue for a free computer. You can close the app and come back later.</string>
+    <string name="clone_working">Kaggle is cloning your voice. You can close the app and come back later.</string>
+    <plurals name="clone_since">
+        <item quantity="one">Sent %1$d minute ago.</item>
+        <item quantity="other">Sent %1$d minutes ago.</item>
+    </plurals>
+    <string name="clone_done">The test sentences are ready. Listen to them: is this your voice?</string>
+    <string name="clone_failed">Cloning did not work.</string>
+    <string name="kaggle_said">Kaggle says: %1$s</string>
+
+    <string name="kaggle_status">Status</string>
+    <string name="kaggle_nothing_sent">No voice was sent to Kaggle yet.</string>
+    <string name="status_sending">Sending the recordings</string>
+    <string name="status_waiting">Waiting in the queue on Kaggle</string>
+    <string name="status_working">Kaggle is working</string>
+    <string name="status_done">Test sentences are ready</string>
+    <string name="status_failed">Failed</string>
+    <!-- name of the voice -->
+    <string name="kaggle_logs_of">Logs: %1$s</string>
+    <string name="log_newest">The newest line comes first.</string>
+    <string name="log_empty">There are no lines yet.</string>
+    <string name="log_all">Show technical messages too</string>
+    <!-- minutes and seconds since the start, text -->
+    <string name="log_line">%1$d:%2$02d %3$s</string>
+
+    <!-- hours of speech in the cloned voice, for the training -->
+    <string name="speech">Speech for the full voice</string>
+    <string name="speech_about">If you like the test sentences, Kaggle can now read hours of sentences in this voice. A Tiny Voca voice is trained from them later.</string>
+    <string name="speech_languages">Only test sentences can be made in this language. Tiny Voca Fast cannot read it yet, so it could not use a trained voice.</string>
+    <string name="speech_start">Make the long recordings</string>
+    <string name="speech_again">Make the long recordings again</string>
+    <string name="speech_question">Make the long recordings on Kaggle?</string>
+    <!-- hours of speech, minutes of work -->
+    <string name="speech_question_about">About %1$s of speech. It takes about %2$d minutes, or longer when Kaggle is busy, and uses as much of your GPU hours. The script and the recordings stay private in your Kaggle account.</string>
+    <string name="speech_go">Start</string>
+    <string name="speech_sending">Starting the script on Kaggle. Please keep the app open.</string>
+    <string name="speech_waiting">The long recordings wait in Kaggle\'s queue for a free computer. You can close the app and come back later.</string>
+    <string name="speech_working">Kaggle is making the long recordings. You can close the app and come back later. The Kaggle page shows how far it is, in the logs.</string>
+    <!-- hours -->
+    <string name="speech_done">%1$s hours of good speech are ready on Kaggle. Here are a few of the sentences:</string>
+    <string name="speech_failed">The long recordings did not work.</string>
+    <!-- user name on Kaggle -->
+    <string name="speech_other_account">The recordings of this voice are in the Kaggle account %1$s. Use the token of that account.</string>
+    <!-- name of the voice -->
+    <string name="speech_of">%1$s, long recordings</string>
+    <string name="status_speech_done">Long recordings are ready</string>
+
+    <!-- the Tiny Voca model -->
+    <string name="training">Your Tiny Voca voice</string>
+    <string name="training_about">Now Kaggle can train a Tiny Voca voice from the long recordings. It works without the internet, in Tiny Voca Fast.</string>
+    <string name="training_start">Train the voice</string>
+    <string name="training_again">Train the voice again</string>
+    <string name="training_question">Train the voice on Kaggle?</string>
+    <!-- steps, hours at least and at most -->
+    <string name="training_question_about">%1$s steps. It takes about %2$s to %3$s hours and uses as many of your GPU hours. Look on the Kaggle page first whether you have enough hours left: if they run out, Kaggle stops and the work may be lost.</string>
+    <string name="training_question_borrowed">There is no Tiny Voca model of this language to begin from, so the training begins from another language and needs more steps. The voice may turn out less clear. %1$s steps take about %2$s to %3$s hours, and as many of your GPU hours. Look on the Kaggle page first whether you have enough hours left: if they run out, Kaggle stops and the work may be lost.</string>
+    <!-- before the number of hours, on a button that opens a list -->
+    <string name="hours_is">Speech:</string>
+    <string name="hours_title">How much speech?</string>
+    <string name="hours_about">More speech can make a better voice, but uses more of your GPU hours, also in the training. Less than 3 hours is mostly for a quick try.</string>
+    <plurals name="hours_of_speech">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <string name="steps_is">Training steps:</string>
+    <string name="steps_title">How many training steps?</string>
+    <string name="steps_about">More steps make the voice clearer and more like the recordings, but after some point they change little. While Kaggle trains, you can listen to test sentences every 3,000 steps.</string>
+    <!-- steps, hours at least and at most -->
+    <string name="steps_option">%1$s steps, about %2$s to %3$s hours</string>
+    <string name="steps_short">%1$s steps</string>
+    <!-- after the usual choice in a list -->
+    <string name="usual">%1$s (usual)</string>
+    <string name="tests">Test sentences during the training</string>
+    <string name="tests_none">The first ones come after 3,000 steps. Keep this page open or come back later.</string>
+    <!-- a button: play sentence 1 after 3,000 steps -->
+    <string name="tests_play">%1$s steps, sentence %2$d: %3$s</string>
+    <string name="kept_about">If one of these sounds better to you than the finished voice, you can save that one.</string>
+    <string name="kept_save">Save the voice of %1$s steps</string>
+    <string name="kept_loading">Getting this voice from Kaggle.</string>
+    <string name="kept_failed">Kaggle could not give this voice. It may have been deleted there.</string>
+    <string name="tests_newest">Newest test sentences: after %1$s steps.</string>
+    <string name="training_waiting">The training waits in Kaggle\'s queue for a free computer. You can close the app and come back later.</string>
+    <string name="training_working">Kaggle is training the voice. You can close the app and come back later. The Kaggle page shows how far it is, in the logs.</string>
+    <string name="training_done">Your voice is ready! This is how it speaks in Tiny Voca:</string>
+    <string name="training_failed">The training did not work.</string>
+    <string name="training_save">Save the voice for Tiny Voca Fast</string>
+    <string name="training_saved">The voice is saved. Now open Tiny Voca Fast, press More options, then Import a voice, and choose this file.</string>
+    <string name="training_not_saved">The voice could not be saved.</string>
+    <!-- name of the voice -->
+    <string name="training_of">%1$s, training</string>
+    <string name="status_training_done">The voice is ready</string>
+
+    <!-- voices from a description -->
+    <string name="design_about">Kaggle makes five different voices from your description. Listen to them and choose the best one. Then Kaggle makes the full voice from it. You can write the description in any language: Kaggle translates it to English for the voice model.</string>
+    <string name="design_start">Make test voices</string>
+    <string name="design_again">Make new test voices</string>
+    <string name="design_question">Make test voices on Kaggle?</string>
+    <string name="design_question_about">It takes a few minutes, or longer when Kaggle is busy, and uses a little of your GPU hours. Your description is sent to your Kaggle account and stays private there.</string>
+    <string name="design_replaced">The new voices replace the present ones.</string>
+    <string name="design_waiting">The test voices wait in Kaggle\'s queue for a free computer. You can close the app and come back later.</string>
+    <string name="design_working">Kaggle is making the test voices. You can close the app and come back later.</string>
+    <string name="design_done">The test voices are ready. Listen to them and choose the best one.</string>
+    <string name="design_failed">The test voices did not work.</string>
+    <!-- what the voices say -->
+    <string name="design_text">They all say: %1$s</string>
+    <string name="design_voice">Voice %1$d</string>
+    <string name="design_choose">Choose voice %1$d</string>
+    <string name="design_chosen">Voice %1$d is chosen.</string>
+    <string name="design_none">No voice is chosen yet.</string>
+    <string name="status_design_done">Test voices are ready</string>
+
+    <!-- voices from old recordings -->
+    <plurals name="old_files">
+        <item quantity="one">%1$d old recording.</item>
+        <item quantity="other">%1$d old recordings.</item>
+    </plurals>
+    <string name="old_title">Old recordings</string>
+    <string name="old_intro">The voice will sound like these recordings, so good ones matter more than many. About one minute of clear speech is enough.</string>
+    <string-array name="old_tips">
+        <item>Choose recordings where only this person speaks.</item>
+        <item>Avoid music, noise and echo: the clone copies them too.</item>
+        <item>If an illness changed the voice, choose recordings from before it.</item>
+        <item>The speech must be in the language of this voice.</item>
+    </string-array>
+    <string name="old_video">Of a video, the app takes only the sound.</string>
+    <string name="old_choose">Choose recordings</string>
+    <string name="old_more">Add more recordings</string>
+    <string name="old_adding">Adding the recordings. Please wait.</string>
+    <string name="old_no_name">Recording</string>
+    <!-- how many recordings, their length in minutes and seconds -->
+    <string name="old_total">%1$s Together %2$d:%3$02d.</string>
+    <!-- name of the file, its length in minutes and seconds -->
+    <string name="old_file">%1$s, %2$d:%3$02d</string>
+    <string name="old_remove">Remove %1$s</string>
+    <string name="old_none">Please choose recordings first.</string>
+    <!-- why files were not added: names of the files, reason -->
+    <string name="old_refused">Not added: %1$s. %2$s</string>
+    <string name="old_unreadable">The app could not read this.</string>
+    <string name="old_no_sound">There is no sound in it.</string>
+    <string name="old_too_large">All recordings together can be up to 500 megabytes.</string>
+    <string name="old_too_many">There can be up to 50 recordings.</string>
+
+    <string name="cut">Clear speech</string>
+    <string name="cut_about">Kaggle finds the speech in the recordings, cuts it into short pieces and writes down what is said. Then you listen to the best pieces.</string>
+    <string name="cut_start">Find the clear speech</string>
+    <string name="cut_again">Find the clear speech again</string>
+    <plurals name="cut_question_about">
+        <item quantity="one">%1$d recording goes to your own Kaggle account. The dataset and the script there are private. It takes a few minutes, or longer when Kaggle is busy, and uses a little of your GPU hours.</item>
+        <item quantity="other">%1$d recordings go to your own Kaggle account. The dataset and the script there are private. It takes a few minutes, or longer when Kaggle is busy, and uses a little of your GPU hours.</item>
+    </plurals>
+    <string name="cut_replaced">The new pieces replace the present ones.</string>
+    <string name="cut_waiting">The recordings are on Kaggle and wait in its queue for a free computer. You can close the app and come back later.</string>
+    <string name="cut_working">Kaggle is looking for clear speech. You can close the app and come back later.</string>
+    <string name="cut_done">These are the best pieces, the clearest first. Listen to them. Turn off pieces with another person, much noise, or a text that does not match.</string>
+    <string name="cut_failed">Finding the speech did not work.</string>
+    <!-- name of the voice -->
+    <string name="cut_of">%1$s, clear speech</string>
+    <string name="status_cut_done">Pieces of speech are ready</string>
+    <!-- number, seconds, how clear it is, what is said -->
+    <string name="piece">Piece %1$d, %2$d seconds, %3$s: %4$s</string>
+    <string name="piece_clear">clear</string>
+    <string name="piece_some_noise">some noise</string>
+    <string name="piece_noisy">much noise</string>
+    <string name="piece_use">Use piece %1$d</string>
+    <!-- how many of how many, seconds -->
+    <string name="pieces_used">%1$d of %2$d pieces are used, %3$d seconds.</string>
+    <string name="pieces_too_few">Please use pieces with at least %1$d seconds together, or add more recordings.</string>
+
+    <string name="clone_heading">Test sentences</string>
+    <string name="pieces_clone_about">Kaggle can now clone the voice from the pieces you use, and read a few test sentences with it.</string>
+    <string name="pieces_clone_done">The test sentences are ready. Listen to them: do they sound like this person?</string>
+    <string name="pieces_question">Send the pieces to Kaggle?</string>
+    <plurals name="pieces_question_about">
+        <item quantity="one">%1$d piece goes to your own Kaggle account. The dataset and the script there are private. It takes about 10 minutes, or longer when Kaggle is busy, and uses some of your GPU hours.</item>
+        <item quantity="other">%1$d pieces go to your own Kaggle account. The dataset and the script there are private. It takes about 10 minutes, or longer when Kaggle is busy, and uses some of your GPU hours.</item>
+    </plurals>
+</resources>
