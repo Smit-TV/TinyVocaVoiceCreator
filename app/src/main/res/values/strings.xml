@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Tiny Voca Voice Creator</string>
+    <string name="app_name" translatable="false">Tiny Voca Voice Creator</string>
     <string name="about">About</string>
     <string name="back">Back</string>
     <string name="version">Version: %1$s</string>
@@ -22,15 +22,15 @@
         <item>If you use a screen reader, use headphones, so that it is not heard in the recordings.</item>
         <item>If you make a mistake, record the sentence again. Take a break when your voice gets tired.</item>
     </string-array>
-    <string name="choose_quality">Choose voice quality</string>
-    <string name="quality_about">The more you record, the better your voice will sound. You can start with low and record more later: your recordings stay.</string>
-    <string name="quality_test">Test</string>
-    <string name="quality_test_amount">%1$d sentences, about a minute of speech. Only to try the app, too little for a good voice.</string>
-    <string name="quality_low">Low</string>
-    <string name="quality_medium">Medium</string>
-    <string name="quality_high">High</string>
+    <string name="choose_quality" translatable="false">Choose voice quality</string>
+    <string name="quality_about" translatable="false">The more you record, the better your voice will sound. You can start with low and record more later: your recordings stay.</string>
+    <string name="quality_test" translatable="false">Test</string>
+    <string name="quality_test_amount" translatable="false">%1$d sentences, about a minute of speech. Only to try the app, too little for a good voice.</string>
+    <string name="quality_low" translatable="false">Low</string>
+    <string name="quality_medium" translatable="false">Medium</string>
+    <string name="quality_high" translatable="false">High</string>
     <!-- sentences, minutes -->
-    <string name="quality_amount">%1$d sentences, about %2$d minutes of speech</string>
+    <string name="quality_amount" translatable="false">%1$d sentences, about %2$d minutes of speech</string>
 
     <string name="voice_creator">Voice creator</string>
     <string name="recorded_of">%1$d/%2$d sentences are recorded</string>
@@ -100,20 +100,20 @@
     <!-- The four buttons at the bottom -->
     <string name="voices">Voices</string>
     <string name="create_voice">Create a voice</string>
-    <string name="kaggle">Kaggle</string>
+    <string name="kaggle" translatable="false">Kaggle</string>
 
     <string name="no_voices">You have no voices yet.</string>
     <!-- name, language -->
-    <string name="name_language">%1$s, %2$s</string>
+    <string name="name_language" translatable="false">%1$s, %2$s</string>
     <!-- how it is created, language, how far it is -->
-    <string name="voice_summary">%1$s, %2$s. %3$s</string>
-    <plurals name="voice_recorded">
+    <string name="voice_summary" translatable="false">%1$s, %2$s. %3$s</string>
+    <plurals name="voice_recorded" translatable="false">
         <item quantity="one">%1$d sentence recorded.</item>
         <item quantity="other">%1$d sentences recorded.</item>
     </plurals>
     <string name="voice_recorded_of">%1$d of %2$d sentences recorded.</string>
     <string name="voice_described">Description saved.</string>
-    <string name="voice_from_before">My %1$s voice</string>
+    <string name="voice_from_before" translatable="false">My %1$s voice</string>
 
     <string name="choose_kind">Choose how you would like to create a voice</string>
     <string name="kind_clone">Clone your own voice</string>
@@ -125,10 +125,10 @@
     <string name="kind_description">Create a voice from a description</string>
     <string name="kind_description_about">Describe in words how the voice should sound.</string>
     <string name="kind_description_short">From a description</string>
-    <string name="kind_recordings">Record all sentences yourself</string>
-    <string name="kind_recordings_about">Read 250 to 2000 sentences. No cloning.</string>
-    <string name="kind_recordings_short">Recorded</string>
-    <string name="quality_clone">Clone</string>
+    <string name="kind_recordings" translatable="false">Record all sentences yourself</string>
+    <string name="kind_recordings_about" translatable="false">Read 250 to 2000 sentences. No cloning.</string>
+    <string name="kind_recordings_short" translatable="false">Recorded</string>
+    <string name="quality_clone" translatable="false">Clone</string>
 
     <string name="voice_name">Name of the voice</string>
     <string name="voice_language">Language</string>
@@ -144,7 +144,7 @@
     <string name="start_recording">Record the sentences</string>
     <string name="continue_recording">Continue recording</string>
     <string name="edit_description">Change the description</string>
-    <string name="not_built">This is a draft: the app cannot make the voice on Kaggle yet.</string>
+    <string name="not_built" translatable="false">This is a draft: the app cannot make the voice on Kaggle yet.</string>
     <string name="more_options">More options</string>
     <string name="edit">Edit</string>
     <!-- what a long press on a voice does; TalkBack says "double-tap and hold to …" -->
@@ -257,7 +257,7 @@
     <string name="log_empty">There are no lines yet.</string>
     <string name="log_all">Show technical messages too</string>
     <!-- minutes and seconds since the start, text -->
-    <string name="log_line">%1$d:%2$02d %3$s</string>
+    <string name="log_line" translatable="false">%1$d:%2$02d %3$s</string>
 
     <!-- hours of speech in the cloned voice, for the training -->
     <string name="speech">Speech for the full voice</string>
@@ -303,7 +303,6 @@
     <string name="steps_about">More steps make the voice clearer and more like the recordings, but after some point they change little. While Kaggle trains, you can listen to test sentences every 3,000 steps.</string>
     <!-- steps, hours at least and at most -->
     <string name="steps_option">%1$s steps, about %2$s to %3$s hours</string>
-    <string name="steps_short">%1$s steps</string>
     <!-- after the usual choice in a list -->
     <string name="usual">%1$s (usual)</string>
     <string name="tests">Test sentences during the training</string>
@@ -366,7 +365,7 @@
     <!-- how many recordings, their length in minutes and seconds -->
     <string name="old_total">%1$s Together %2$d:%3$02d.</string>
     <!-- name of the file, its length in minutes and seconds -->
-    <string name="old_file">%1$s, %2$d:%3$02d</string>
+    <string name="old_file" translatable="false">%1$s, %2$d:%3$02d</string>
     <string name="old_remove">Remove %1$s</string>
     <string name="old_none">Please choose recordings first.</string>
     <!-- why files were not added: names of the files, reason -->

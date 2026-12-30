@@ -62,7 +62,9 @@ Indonesian, Italian, Japanese, Korean, Polish, Portuguese (Brazil), Russian, Spa
 **Test sentences only, 8 languages:** Burmese, Khmer, Lao, Malay, Norwegian, Swedish, Tagalog, Thai. Tiny Voca Fast cannot
 use a voice trained by this app in these languages yet.
 
-The app itself is in English for now.
+**The app itself** is translated into 39 languages besides English and follows the language of the phone. On Android 13 and newer you
+can also choose another one for this app alone in the phone's settings. The translations were not checked by native speakers;
+corrections are welcome in the issues here. Messages from the scripts on Kaggle are in English.
 
 ## Privacy
 

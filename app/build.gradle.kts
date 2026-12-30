@@ -16,8 +16,8 @@ android {
         applicationId = "org.tinyvoca.voicecreator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 25
-        versionName = "0.18.0"
+        versionCode = 26
+        versionName = "0.19.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
@@ -44,6 +44,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    // Android 13 and newer let the user choose the language of this app alone
+    androidResources {
+        generateLocaleConfig = true
     }
 
     buildFeatures {
