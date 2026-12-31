@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -31,6 +32,7 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
@@ -38,6 +40,7 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -57,15 +60,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CollectionInfo
+import androidx.compose.ui.semantics.CollectionItemInfo
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collectionInfo
+import androidx.compose.ui.semantics.collectionItemInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import org.tinyvoca.voicecreator.Cloner
 import org.tinyvoca.voicecreator.Kind
 import org.tinyvoca.voicecreator.Language
 import org.tinyvoca.voicecreator.OldRecordings
@@ -88,15 +97,28 @@ internal fun VoicesScreen(voices: List<Voice>, recorder: Recorder, bar: @Composa
             modifier.verticalScroll(rememberScrollState()).padding(16.dp),
             Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
         ) {
-            Text(stringResource(R.string.no_voices))
+            Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
+                Text(stringResource(R.string.no_voices), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.empty_voices_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
             Button(onCreate, wide) { Text(stringResource(R.string.create_voice)) }
-        } else LazyColumn(modifier) {
-            items(voices, key = { it.id }) { voice ->
-                ListItem(
-                    headlineContent = { Text(voice.name) },
-                    supportingContent = { Text(stringResource(R.string.voice_summary, stringResource(voice.kind.short), stringResource(voice.language.title), progress(voice, recorder))) },
-                    modifier = Modifier.combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.edit_or_delete), onLongClick = { pressed = voice.id }) { onOpen(voice) },
-                )
+        } else LazyColumn(modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { collectionInfo = CollectionInfo(rowCount = voices.size, columnCount = 1) }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            itemsIndexed(voices, key = { _, it -> it.id }) { index, voice ->
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    ListItem(
+                        headlineContent = { Text(voice.name) },
+                        supportingContent = { Text(stringResource(R.string.voice_summary, stringResource(voice.kind.short), stringResource(voice.language.title), progress(voice, recorder))) },
+                        trailingContent = {
+                            IconButton({ pressed = voice.id }) {
+                                Icon(Icons.Default.MoreVert, stringResource(R.string.more_options_for, voice.name))
+                            }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier
+                            .combinedClickable(role = Role.Button, onLongClickLabel = stringResource(R.string.edit_or_delete), onLongClick = { pressed = voice.id }) { onOpen(voice) }
+                            .semantics { collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1) },
+                    )
+                }
             }
         }
     }
@@ -119,13 +141,23 @@ internal fun VoicesScreen(voices: List<Voice>, recorder: Recorder, bar: @Composa
 }
 
 @Composable
-private fun DeleteDialog(voice: Voice, onDismiss: () -> Unit, onDelete: () -> Unit) = AlertDialog(
-    onDismissRequest = onDismiss,
-    title = { Text(stringResource(R.string.delete_question, voice.name)) },
-    text = { Text(stringResource(R.string.delete_about)) },
-    confirmButton = { TextButton(onDelete) { Text(stringResource(R.string.delete)) } },
-    dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
-)
+private fun DeleteDialog(voice: Voice, onDismiss: () -> Unit, onDelete: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.delete_question, voice.name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.delete_about))
+                TextButton({ openExternal(context, "https://www.kaggle.com/work") }) {
+                    Text(stringResource(R.string.open_kaggle_work))
+                }
+            }
+        },
+        confirmButton = { TextButton(onDelete) { Text(stringResource(R.string.delete)) } },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
 
 internal fun recorded(voice: Voice, recorder: Recorder) = recorder.file(voice, 0).parentFile!!.list()?.count { it.endsWith(".wav") } ?: 0
 
@@ -187,13 +219,22 @@ private fun LanguageDialog(chosen: Language, onDismiss: () -> Unit, onLanguage: 
                 Box(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                     if (found.isEmpty()) Text(stringResource(R.string.nothing_found), Modifier.padding(16.dp))
                 }
-                LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
-                    items(found, key = { it.first.tag }) { (language, name) ->
+                LazyColumn(Modifier.weight(1f, fill = false).selectableGroup().semantics { collectionInfo = CollectionInfo(rowCount = found.size, columnCount = 1) }) {
+                    itemsIndexed(found, key = { _, item -> item.first.tag }) { index, (language, name) ->
+                        val note = when (language) {
+                            in Cloner.UNREAD -> stringResource(R.string.language_test_only)
+                            in Cloner.BORROWED -> stringResource(R.string.language_borrowed)
+                            Language.HEBREW -> stringResource(R.string.language_hebrew_short)
+                            else -> null
+                        }
                         ListItem(
                             headlineContent = { Text(name) },
+                            supportingContent = note?.let { { Text(it) } },
                             trailingContent = if (language == chosen) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
                             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                            modifier = Modifier.selectable(language == chosen, role = Role.Button) { onLanguage(language) },
+                            modifier = Modifier
+                                .selectable(language == chosen, role = Role.RadioButton) { onLanguage(language) }
+                                .semantics { collectionItemInfo = CollectionItemInfo(rowIndex = index, rowSpan = 1, columnIndex = 0, columnSpan = 1) },
                         )
                     }
                 }
@@ -227,6 +268,13 @@ internal fun NewVoiceScreen(kind: Kind, voice: Voice?, fixed: Boolean, onBack: (
                     Text(stringResource(language.title), style = MaterialTheme.typography.titleMedium)
                 }
             }
+            val languageNote = when (language) {
+                in Cloner.UNREAD -> R.string.language_test_only
+                in Cloner.BORROWED -> R.string.language_borrowed
+                Language.HEBREW -> R.string.language_hebrew_short
+                else -> null
+            }
+            if (languageNote != null) Text(stringResource(languageNote), color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (kind == Kind.DESCRIPTION) OutlinedTextField(
                 description, { description = it; missing = null }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.voice_description)) },
                 supportingText = { Text(stringResource(R.string.voice_description_example)) },
@@ -259,15 +307,36 @@ internal fun NewVoiceScreen(kind: Kind, voice: Voice?, fixed: Boolean, onBack: (
 internal fun VoiceScreen(voice: Voice, onBack: () -> Unit, onQuality: (Quality) -> Unit, onEdit: () -> Unit, onDelete: () -> Unit) {
     val recorder: Recorder = viewModel(LocalActivity.current as ComponentActivity)
     var deleting by rememberSaveable { mutableStateOf(false) }
-    Screen(voice.name, onBack, actions = { MoreOptions { deleting = true } }) { modifier ->
+    Screen(voice.name, onBack, actions = { MoreOptions(onEdit) { deleting = true } }) { modifier ->
         Column(modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             val text = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
             if (voice.kind == Kind.CLONE || voice.kind == Kind.RECORDINGS) {
-                Heading(stringResource(R.string.how_to_read))
-                Text(stringResource(R.string.instructions_intro), text)
-                stringArrayResource(R.array.instructions).forEachIndexed { i, line -> Text("${i + 1}. $line", text) }
+                val started = remember(voice, recorder.changes) { recorded(voice, recorder) > 0 }
+                var tipsOpen by rememberSaveable(voice.id) { mutableStateOf(!started) }
+                val stateWord = stringResource(if (tipsOpen) R.string.expanded else R.string.collapsed)
+                OutlinedCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
+                    Column(Modifier.padding(vertical = 8.dp)) {
+                        Row(
+                            Modifier
+                                .fillMaxWidth()
+                                .clickable(role = Role.Button) { tipsOpen = !tipsOpen }
+                                .semantics { stateDescription = stateWord }
+                                .heightIn(min = 48.dp)
+                                .padding(horizontal = 16.dp, vertical = 4.dp),
+                            Arrangement.SpaceBetween,
+                            Alignment.CenterVertically,
+                        ) {
+                            Text(stringResource(R.string.how_to_read), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(if (tipsOpen) R.string.instructions_hide else R.string.instructions_show), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                        }
+                        if (tipsOpen) Column(Modifier.semantics(mergeDescendants = true) {}.padding(bottom = 4.dp)) {
+                            Text(stringResource(R.string.instructions_intro), text)
+                            stringArrayResource(R.array.instructions).forEachIndexed { i, line -> Text("${i + 1}. $line", text, style = MaterialTheme.typography.bodyMedium) }
+                        }
+                    }
+                }
             }
-            Text(stringResource(R.string.voice_summary, stringResource(voice.kind.short), stringResource(voice.language.title), progress(voice, recorder)), text)
+            Text(stringResource(R.string.voice_summary, stringResource(voice.kind.short), stringResource(voice.language.title), progress(voice, recorder)), text, style = MaterialTheme.typography.titleSmall)
             when (voice.kind) {
                 Kind.DESCRIPTION -> {
                     Heading(stringResource(R.string.voice_description))
@@ -297,11 +366,12 @@ internal fun VoiceScreen(voice: Voice, onBack: () -> Unit, onQuality: (Quality) 
 }
 
 @Composable
-private fun MoreOptions(onDelete: () -> Unit) {
+private fun MoreOptions(onEdit: () -> Unit, onDelete: () -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton({ open = true }) { Icon(Icons.Default.MoreVert, stringResource(R.string.more_options)) }
         DropdownMenu(open, { open = false }) {
+            DropdownMenuItem(text = { Text(stringResource(R.string.edit)) }, onClick = { open = false; onEdit() })
             DropdownMenuItem(text = { Text(stringResource(R.string.delete_voice)) }, onClick = { open = false; onDelete() })
         }
     }

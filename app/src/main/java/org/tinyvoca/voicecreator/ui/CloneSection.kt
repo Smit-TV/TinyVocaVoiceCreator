@@ -11,20 +11,25 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -38,6 +43,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -49,10 +55,12 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -83,9 +91,10 @@ internal fun CloneSection(voice: Voice, recorder: Recorder) {
     val context = LocalContext.current
     val key = remember { KaggleKey(context) }
     val work = cloner.work(voice)
-    var asking by remember { mutableStateOf(false) }
-    var asked by remember { mutableStateOf<Job?>(null) }  // the step the user is asked about
-    var tokenFor by remember { mutableStateOf<Job?>(null) }
+    var askedName by rememberSaveable { mutableStateOf<String?>(null) }  // the step the user is asked about
+    val asked = askedName?.let { runCatching { Job.valueOf(it) }.getOrNull() }
+    var tokenForName by rememberSaveable { mutableStateOf<String?>(null) }
+    val tokenFor = tokenForName?.let { runCatching { Job.valueOf(it) }.getOrNull() }
     var tooFew by remember { mutableStateOf(false) }
     var tries by remember { mutableIntStateOf(0) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -110,61 +119,71 @@ internal fun CloneSection(voice: Voice, recorder: Recorder) {
     DisposableEffect(Unit) { onDispose { if (!activity.isChangingConfigurations) recorder.stop() } }
 
     val busy = work?.step in Cloner.BUSY
-    val ask = { job: Job -> recorder.stop(); if (key.isSet) asked = job else tokenFor = job }
+    val ask = { job: Job -> recorder.stop(); if (key.isSet) askedName = job.name else tokenForName = job.name }
     val cut = cloner.work(voice, Job.CUT)
-    if (old) Column {
+    if (old) StepCard {
         Heading(R.string.cut)
         Status(cut, cloner.waiting(voice, Job.CUT), R.string.cut_about, R.string.clone_sending, R.string.cut_waiting, R.string.cut_working, R.string.cut_failed) { stringResource(R.string.cut_done) }
+        if (cut?.step in Cloner.BUSY) LinearProgressIndicator(text.fillMaxWidth().clearAndSetSemantics {})
         if (cut?.step == Cloner.Step.WORKING) Waiting(cut, now, cloner.offline, key.isSet) { tries++ }
         if (cut?.step == Cloner.Step.DONE) Pieces(voice, remember(cut) { cloner.sentences(voice, Job.CUT) }, cloner, recorder)
         if (cut?.step !in Cloner.BUSY) {
             var none by remember { mutableStateOf(false) }
             val empty = remember(voice, files.changes) { files.list(voice).isEmpty() }
-            Text(if (none && empty) stringResource(R.string.old_none) else "", text.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
+            if (none && empty) Text(stringResource(R.string.old_none), text.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
             Next(cut, R.string.cut_start, R.string.cut_again) { if (empty) none = true else if (!files.adding) ask(Job.CUT) }
         }
     }
     if (!old || cut?.step == Cloner.Step.DONE || work != null) Column {
-        if (old) Heading(R.string.clone_heading)
-        Text(
-            describe(voice, work, cloner.waiting(voice)),
-            text.semantics { liveRegion = LiveRegionMode.Polite },
-            color = if (work?.step == Cloner.Step.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-        )
-        if (work?.step == Cloner.Step.WORKING) Waiting(work, now, cloner.offline, key.isSet) { tries++ }
-        val invented = voice.kind == Kind.DESCRIPTION
-        if (work?.step == Cloner.Step.DONE) remember(work) { cloner.sentences(voice) }.let { if (invented) Choice(voice, it, cloner, recorder) else Sentences(it, recorder) }
-        val few = if (old) pieces.sumOf { it.seconds } < Cloner.LEAST_SECONDS else !invented && items.size < Cloner.LEAST
-        if (!busy) {
-            Text(if (tooFew && few) if (old) stringResource(R.string.pieces_too_few, Cloner.LEAST_SECONDS) else stringResource(R.string.clone_too_few, Cloner.LEAST) else "", text.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
-            val go = {
-                recorder.stop()
-                if (few) tooFew = true else if (!key.isSet) tokenFor = Job.CLONE else asked = Job.CLONE
+        StepCard {
+            if (old) Heading(R.string.clone_heading)
+            Text(
+                describe(voice, work, cloner.waiting(voice)),
+                text.semantics { liveRegion = LiveRegionMode.Polite },
+                color = if (work?.step == Cloner.Step.FAILED) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+            if (busy) LinearProgressIndicator(text.fillMaxWidth().clearAndSetSemantics {})
+            if (work?.step == Cloner.Step.WORKING) Waiting(work, now, cloner.offline, key.isSet) { tries++ }
+            val invented = voice.kind == Kind.DESCRIPTION
+            if (work?.step == Cloner.Step.DONE) remember(work) { cloner.sentences(voice) }.let { if (invented) Choice(voice, it, cloner, recorder) else Sentences(it, recorder) }
+            val few = if (old) pieces.sumOf { it.seconds } < Cloner.LEAST_SECONDS else !invented && items.size < Cloner.LEAST
+            if (old && !few && pieces.sumOf { it.seconds } < 60.0) {
+                Text(stringResource(R.string.pieces_short_warning), text, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (work == null) Button(go, wide) { Text(stringResource(if (invented) R.string.design_start else R.string.clone_start)) }
-            else OutlinedButton(go, wide) { Text(stringResource(if (work.step != Cloner.Step.DONE) R.string.clone_retry else if (invented) R.string.design_again else R.string.clone_again)) }
+            if (!busy) {
+                if (tooFew && few) Text(if (old) stringResource(R.string.pieces_too_few, Cloner.LEAST_SECONDS) else stringResource(R.string.clone_too_few, Cloner.LEAST), text.semantics { liveRegion = LiveRegionMode.Polite }, color = MaterialTheme.colorScheme.error)
+                val go = {
+                    recorder.stop()
+                    if (few) tooFew = true else if (!key.isSet) tokenForName = Job.CLONE.name else askedName = Job.CLONE.name
+                }
+                if (work == null) Button(go, wide) { Text(stringResource(if (invented) R.string.design_start else R.string.clone_start)) }
+                else OutlinedButton(go, wide) { Text(stringResource(if (work.step != Cloner.Step.DONE) R.string.clone_retry else if (invented) R.string.design_again else R.string.clone_again)) }
+            }
         }
         val speech = cloner.work(voice, Job.SPEECH)
         val training = cloner.work(voice, Job.TRAINING)
+        val invented = voice.kind == Kind.DESCRIPTION
         val ready = work?.step == Cloner.Step.DONE && (!invented || cloner.chosen(voice) != null)
-        if (ready || speech != null) {
+        if (ready || speech != null) StepCard {
             Heading(R.string.speech)
             if (voice.language in Cloner.UNREAD) Text(stringResource(R.string.speech_languages), text)
             else {
                 Status(speech, cloner.waiting(voice, Job.SPEECH), R.string.speech_about, R.string.speech_sending, R.string.speech_waiting, R.string.speech_working, R.string.speech_failed) {
                     stringResource(R.string.speech_done, NumberFormat.getInstance().apply { maximumFractionDigits = 1 }.format(remember(speech) { cloner.hours(voice) }))
                 }
+                if (speech?.step in Cloner.BUSY) LinearProgressIndicator(text.fillMaxWidth().clearAndSetSemantics {})
                 if (speech?.step == Cloner.Step.WORKING) Waiting(speech, now, cloner.offline, key.isSet) { tries++ }
                 if (speech?.step == Cloner.Step.DONE) Sentences(remember(speech) { cloner.sentences(voice, Job.SPEECH) }, recorder)
                 if (ready && speech?.step !in Cloner.BUSY) HoursChoice(voice, cloner)
                 if (ready) Next(speech, R.string.speech_start, R.string.speech_again) { ask(Job.SPEECH) }
             }
         }
-        if (speech?.step == Cloner.Step.DONE || training != null) {
+        if (speech?.step == Cloner.Step.DONE || training != null) StepCard {
             Heading(R.string.training)
             Status(training, cloner.waiting(voice, Job.TRAINING), R.string.training_about, R.string.speech_sending, R.string.training_waiting, R.string.training_working, R.string.training_failed) {
                 stringResource(R.string.training_done)
             }
+            if (training?.step in Cloner.BUSY) LinearProgressIndicator(text.fillMaxWidth().clearAndSetSemantics {})
             if (training?.step == Cloner.Step.WORKING) Waiting(training, now, cloner.offline, key.isSet) { tries++ }
             if (training?.step == Cloner.Step.DONE) {
                 Sentences(remember(training) { cloner.sentences(voice, Job.TRAINING) }, recorder)
@@ -175,34 +194,52 @@ internal fun CloneSection(voice: Voice, recorder: Recorder) {
             if (speech?.step == Cloner.Step.DONE) Next(training, R.string.training_start, R.string.training_again) { ask(Job.TRAINING) }
         }
     }
-    tokenFor?.let { job -> TokenDialog(false, { tokenFor = null }) { key.set(it); tokenFor = null; asked = job.takeIf { key.isSet } } }
-    val account = account(if (asked != null) key.get() else null)
+    tokenFor?.let { job -> TokenDialog(false, { tokenForName = null }) { key.set(it); tokenForName = null; askedName = job.name.takeIf { key.isSet } } }
+    val tokenNow = if (asked != null) key.get() else null
+    val account = account(tokenNow)
+    var quotaHint by remember(asked) { mutableStateOf<Kaggle.Hours?>(null) }
+    LaunchedEffect(asked, tokenNow) {
+        if (asked == Job.TRAINING && tokenNow != null) {
+            quotaHint = Kaggle.hours(tokenNow) as? Kaggle.Hours
+        } else {
+            quotaHint = null
+        }
+    }
     asked?.let { job ->
         AlertDialog(
-            onDismissRequest = { asked = null },
+            onDismissRequest = { askedName = null },
             title = { Text(stringResource(when (job) { Job.CUT -> R.string.clone_question; Job.CLONE -> if (voice.kind == Kind.DESCRIPTION) R.string.design_question else if (old) R.string.pieces_question else R.string.clone_question; Job.SPEECH -> R.string.speech_question; Job.TRAINING -> R.string.training_question })) },
             text = {
+                val hoursNote = quotaHint?.let { h ->
+                    val nf = NumberFormat.getInstance().apply { maximumFractionDigits = 1; roundingMode = java.math.RoundingMode.DOWN }
+                    "\n" + stringResource(R.string.training_hours_hint, nf.format(h.left), nf.format(h.total))
+                }.orEmpty()
                 Text((if (account != null) stringResource(R.string.signed_in, account) + "\n" else "") + when (job) {
                     Job.CUT -> files.list(voice).size.let { pluralStringResource(R.plurals.cut_question_about, it, it) } + if (cut?.step == Cloner.Step.DONE) " " + stringResource(R.string.cut_replaced) else ""
                     Job.CLONE -> if (old) pluralStringResource(R.plurals.pieces_question_about, items.size, items.size) else if (voice.kind != Kind.DESCRIPTION) stringResource(R.string.clone_question_about, items.size)
                         else stringResource(R.string.design_question_about) + if (work?.step == Cloner.Step.DONE) " " + stringResource(R.string.design_replaced) else ""
                     Job.SPEECH -> cloner.hoursWanted(voice).let { stringResource(R.string.speech_question_about, pluralStringResource(R.plurals.hours_of_speech, it, it), Amounts.speechMinutes(it)) }
-                    Job.TRAINING -> cloner.stepsWanted(voice).let { stepsText(voice, cloner, it, if (voice.language in Cloner.BORROWED) R.string.training_question_borrowed else R.string.training_question_about) }
+                    Job.TRAINING -> cloner.stepsWanted(voice).let { stepsText(voice, cloner, it, if (voice.language in Cloner.BORROWED) R.string.training_question_borrowed else R.string.training_question_about) } + hoursNote
                 })
             },
             confirmButton = {
                 TextButton({
-                    asked = null
+                    askedName = null
                     key.get()?.let { when (job) { Job.CUT -> cloner.startCut(voice, files.list(voice), it); Job.CLONE -> if (voice.kind == Kind.DESCRIPTION) cloner.startDesign(voice, recorder.sentences(voice.language), it) else cloner.start(voice, items, it, if (old) Cloner.testTexts(recorder.sentences(voice.language)) else emptyList()); Job.SPEECH -> cloner.startSpeech(voice, it); Job.TRAINING -> cloner.startTraining(voice, it) } }
                 }) { Text(stringResource(if (job == Job.CUT || job == Job.CLONE && voice.kind != Kind.DESCRIPTION) R.string.clone_send else R.string.speech_go)) }
             },
-            dismissButton = { TextButton({ asked = null }) { Text(stringResource(R.string.cancel)) } },
+            dismissButton = { TextButton({ askedName = null }) { Text(stringResource(R.string.cancel)) } },
         )
     }
 }
 
 private val text = Modifier.padding(horizontal = 16.dp, vertical = 6.dp)
 private val wide = text.fillMaxWidth().heightIn(min = 56.dp)
+
+@Composable
+private fun StepCard(content: @Composable () -> Unit) = OutlinedCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+    Column(Modifier.padding(vertical = 12.dp)) { content() }
+}
 
 @Composable
 private fun Heading(@StringRes title: Int) = Text(stringResource(title), text.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
@@ -251,7 +288,7 @@ private fun StepsChoice(voice: Voice, cloner: Cloner) =
 /** A button that says what is chosen, and opens a list to change it, like the one for the language. */
 @Composable
 private fun AmountChoice(@StringRes label: Int, @StringRes title: Int, @StringRes about: Int, all: List<Int>, chosen: Int, usual: Int, name: @Composable (Int) -> String, onChoose: (Int) -> Unit) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     OutlinedButton({ open = true }, wide) {
         Column(Modifier.fillMaxWidth()) {
             Text(stringResource(label))
@@ -262,13 +299,13 @@ private fun AmountChoice(@StringRes label: Int, @StringRes title: Int, @StringRe
         onDismissRequest = { open = false },
         title = { Text(stringResource(title), Modifier.semantics { heading() }) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup()) {
                 Text(stringResource(about), Modifier.padding(bottom = 8.dp))
                 for (amount in all) ListItem(
                     headlineContent = { Text(if (amount == usual) stringResource(R.string.usual, name(amount)) else name(amount)) },
                     trailingContent = if (amount == chosen) ({ Icon(Icons.Default.Check, contentDescription = null) }) else null,
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.selectable(amount == chosen, role = Role.Button) { onChoose(amount); open = false },
+                    modifier = Modifier.selectable(amount == chosen, role = Role.RadioButton) { onChoose(amount); open = false },
                 )
             }
         },
@@ -299,25 +336,21 @@ private fun Tests(voice: Voice, cloner: Cloner, recorder: Recorder, training: Cl
 private fun SaveVoice(voice: Voice, cloner: Cloner, step: Int? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var said by remember { mutableStateOf<Int?>(null) }
-    var file by remember { mutableStateOf<File?>(null) }
-    var loading by remember { mutableStateOf(false) }
+    val said = cloner.savingMessage(voice, step)
+    var loading by rememberSaveable { mutableStateOf(false) }
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { target ->
-        val from = file ?: if (step == null) cloner.trained(voice) else null
-        if (target != null && from != null) scope.launch {
-            val done = withContext(Dispatchers.IO) { runCatching { context.contentResolver.openOutputStream(target, "wt")!!.use { out -> from.inputStream().use { it.copyTo(out) } } }.isSuccess }
-            said = if (done) R.string.training_saved else R.string.training_not_saved
-        }
+        if (target != null) cloner.saveVoice(voice, step, target)
     }
     val name = voice.name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim()
     val go: () -> Unit = {
-        said = null
+        cloner.clearSavingMessage(voice, step)
         if (step == null) save.launch("$name.zip")
         else if (!loading) scope.launch {
             loading = true
-            said = R.string.kept_loading
-            said = try {
-                file = cloner.trainedAt(voice, step, KaggleKey(context).get() ?: throw Kaggle.Failure(Kaggle.Problem.WRONG_TOKEN))
+            cloner.setSavingMessage(voice, step, R.string.kept_loading)
+            val err = try {
+                val downloaded = cloner.trainedAt(voice, step, KaggleKey(context).get() ?: throw Kaggle.Failure(Kaggle.Problem.WRONG_TOKEN))
+                cloner.setPendingExport(voice, step, downloaded)
                 save.launch("$name $step.zip")
                 null
             } catch (e: Kaggle.Failure) {
@@ -325,11 +358,15 @@ private fun SaveVoice(voice: Voice, cloner: Cloner, step: Int? = null) {
             } finally {
                 loading = false
             }
+            cloner.setSavingMessage(voice, step, err)
         }
     }
     if (step == null) Button(go, wide) { Text(stringResource(R.string.training_save)) }
-    else OutlinedButton(go, wide) { Text(stringResource(R.string.kept_save, NumberFormat.getInstance().format(step))) }
-    Text(said?.let { stringResource(it) }.orEmpty(), text.semantics { liveRegion = LiveRegionMode.Polite })
+    else OutlinedButton(go, wide, enabled = !loading) {
+        if (loading) CircularProgressIndicator(Modifier.padding(end = 8.dp).size(18.dp).clearAndSetSemantics {}, strokeWidth = 2.dp)
+        Text(stringResource(R.string.kept_save, NumberFormat.getInstance().format(step)))
+    }
+    if (said != null) Text(stringResource(said), text.semantics { liveRegion = LiveRegionMode.Polite })
 }
 
 @Composable
@@ -343,9 +380,13 @@ private fun Waiting(work: Cloner.Work, now: Long, offline: Boolean, token: Boole
 @Composable
 private fun Sentences(sentences: List<Cloner.Sentence>, recorder: Recorder) {
     var heard by remember { mutableStateOf<File?>(null) }
+    val playingState = stringResource(R.string.playing)
     for (sentence in sentences) {
         val playing = heard == sentence.file && recorder.state == Recorder.State.PLAYING
-        FilledTonalButton({ if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } }, wide) {
+        FilledTonalButton(
+            { if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } },
+            wide.semantics { if (playing) stateDescription = playingState },
+        ) {
             Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
             Text(sentence.text, Modifier.weight(1f))
         }
@@ -358,20 +399,26 @@ private fun Sentences(sentences: List<Cloner.Sentence>, recorder: Recorder) {
 private fun Choice(voice: Voice, voices: List<Cloner.Sentence>, cloner: Cloner, recorder: Recorder) {
     var heard by remember { mutableStateOf<File?>(null) }
     val chosen = cloner.chosen(voice)
+    val playingState = stringResource(R.string.playing)
     voices.firstOrNull()?.let { Text(stringResource(R.string.design_text, it.text), text) }
-    voices.forEachIndexed { i, sentence ->
-        val name = stringResource(R.string.design_voice, i + 1)
-        val playing = heard == sentence.file && recorder.state == Recorder.State.PLAYING
-        Row(text.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-            FilledTonalButton({ if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } }, Modifier.weight(1f).heightIn(min = 56.dp)) {
-                Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
-                Text(name)
+    Column(Modifier.selectableGroup()) {
+        voices.forEachIndexed { i, sentence ->
+            val name = stringResource(R.string.design_voice, i + 1)
+            val playing = heard == sentence.file && recorder.state == Recorder.State.PLAYING
+            Row(text.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+                FilledTonalButton(
+                    { if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } },
+                    Modifier.weight(1f).heightIn(min = 56.dp).semantics { if (playing) stateDescription = playingState },
+                ) {
+                    Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
+                    Text(name)
+                }
+                val choose = stringResource(R.string.design_choose, i + 1)
+                Row(
+                    Modifier.selectable(chosen == sentence.file.name, role = Role.RadioButton) { cloner.choose(voice, sentence) }.heightIn(min = 56.dp).padding(horizontal = 8.dp).semantics { contentDescription = choose },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) { RadioButton(chosen == sentence.file.name, onClick = null) }
             }
-            val choose = stringResource(R.string.design_choose, i + 1)
-            Row(
-                Modifier.selectable(chosen == sentence.file.name, role = Role.RadioButton) { cloner.choose(voice, sentence) }.heightIn(min = 56.dp).padding(horizontal = 8.dp).semantics { contentDescription = choose },
-                verticalAlignment = Alignment.CenterVertically,
-            ) { RadioButton(chosen == sentence.file.name, onClick = null) }
         }
     }
     if (recorder.failed) Text(stringResource(R.string.play_failed), text, color = MaterialTheme.colorScheme.error)
