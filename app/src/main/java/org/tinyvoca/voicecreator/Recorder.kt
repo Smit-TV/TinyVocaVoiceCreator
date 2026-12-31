@@ -2,12 +2,14 @@ package org.tinyvoca.voicecreator
 
 import android.annotation.SuppressLint
 import android.app.Application
+import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioRecord
 import android.media.MediaPlayer
 import android.media.MediaRecorder
 import android.media.ToneGenerator
-import android.media.AudioManager
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,8 +41,40 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     var unread by mutableStateOf<Prompter.Problem?>(null)
 
     private val prompter = Prompter(app)
+    private val audioManager = app.getSystemService(AudioManager::class.java)
+    private var focusRequest: AudioFocusRequest? = null
     private var job: Job? = null
     private var player: MediaPlayer? = null
+
+    private fun requestFocus() {
+        abandonFocus()
+        val req = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+            .setAudioAttributes(
+                AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_MEDIA)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build(),
+            )
+            .setOnAudioFocusChangeListener { change ->
+                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop()
+            }
+            .build()
+        focusRequest = req
+        audioManager?.requestAudioFocus(req)
+    }
+
+    private fun abandonFocus() {
+        focusRequest?.let { audioManager?.abandonAudioFocusRequest(it) }
+        focusRequest = null
+    }
+
+    fun deleteRecording(file: File) {
+        stop()
+        if (file.exists()) file.delete()
+        val files = originals.getStringSet("files", emptySet())!!
+        if (name(file) in files) originals.edit().putStringSet("files", files - name(file)).apply()
+        changes++
+    }
 
     fun sentences(language: Language): List<String> =
         getApplication<Application>().assets.open("sentences/${language.tag}.txt").bufferedReader().use { it.readLines() }.filter { it.isNotBlank() }
@@ -71,6 +105,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     fun record(target: File) {
         stop()
         failed = false
+        requestFocus()
         state = State.GET_READY
         val before = job
         job = viewModelScope.launch {
@@ -90,7 +125,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
                 failed = true
             } finally {
                 if (kept && part.renameTo(target)) { choose(target, Version.PROCESSED); changes++ } else part.delete()
-                if (job === coroutineContext[Job]) state = State.IDLE
+                if (job === coroutineContext[Job]) { abandonFocus(); state = State.IDLE }
             }
         }
     }
@@ -111,10 +146,17 @@ class Recorder(app: Application) : AndroidViewModel(app) {
             part.outputStream().buffered().use { out ->
                 out.write(ByteArray(Wav.HEADER))
                 var left = LONGEST * Wav.RATE * 2
+                var emptyReads = 0
                 while (!finishing && left > 0) {
                     if (!kotlin.coroutines.coroutineContext.isActive) return false
                     val n = mic.read(buffer, 0, buffer.size)
                     check(n >= 0) { "microphone: $n" }
+                    if (n == 0) {
+                        check(++emptyReads < 100) { "microphone returned no audio" }
+                        delay(10)
+                        continue
+                    }
+                    emptyReads = 0
                     out.write(buffer, 0, n); left -= n
                 }
             }
@@ -148,6 +190,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     fun play(file: File, version: Version = chosen(file)) {
         stop()
         failed = false
+        requestFocus()
         state = State.PLAYING
         playing = version
         job = viewModelScope.launch {
@@ -174,13 +217,14 @@ class Recorder(app: Application) : AndroidViewModel(app) {
         stop()
         failed = false
         unread = null
+        requestFocus()
         state = State.SPEAKING
         job = viewModelScope.launch {
             try {
                 unread = prompter.speak(sentence, language.tag)
                 unread?.let { Logs.add("not read aloud: $it ${language.tag}") }
             } finally {
-                if (job === coroutineContext[Job]) state = State.IDLE
+                if (job === coroutineContext[Job]) { abandonFocus(); state = State.IDLE }
             }
         }
     }
@@ -201,12 +245,14 @@ class Recorder(app: Application) : AndroidViewModel(app) {
         player?.release()
         player = null
         playing = null
+        abandonFocus()
         state = State.IDLE
     }
 
     override fun onCleared() {
         stop()
         prompter.close()
+        runCatching { File(getApplication<Application>().cacheDir, "listen.wav").delete() }
     }
 
     private companion object {

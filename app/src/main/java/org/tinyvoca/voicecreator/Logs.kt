@@ -27,6 +27,11 @@ object Logs {
         }
     }
 
+    @Synchronized fun clear() {
+        runCatching { file?.writeText("") }
+        add("logs cleared, version ${BuildConfig.VERSION_NAME}")
+    }
+
     @Synchronized fun text(): String =
         "Tiny Voca Voice Creator ${BuildConfig.VERSION_NAME}\n${Build.MANUFACTURER} ${Build.MODEL}, Android ${Build.VERSION.RELEASE}\n\n" + (file?.takeIf { it.exists() }?.readText() ?: "")
 }

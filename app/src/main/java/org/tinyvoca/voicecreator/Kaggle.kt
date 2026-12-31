@@ -24,19 +24,32 @@ object Kaggle {
     class Failure(val problem: Problem, val said: String? = null) : Exception("$problem ${said.orEmpty()}")
 
     suspend fun hours(token: String): Answer = try {
-        val answer = ask(token, "kernels.KernelsApiService/GetAcceleratorQuotaStatistics")
+        parseHours(ask(token, "kernels.KernelsApiService/GetAcceleratorQuotaStatistics"))
+    } catch (e: Failure) {
+        e.problem
+    } catch (e: Exception) {
+        Logs.add("kaggle hours", e)
+        Problem.FAILED
+    }
+
+    internal fun parseHours(answer: JSONObject): Answer = try {
         val gpu = answer.getJSONObject("gpuQuota")
         val total = toHours(gpu.getString("totalTimeAllowed"))
         Hours((total - toHours(gpu.optString("timeUsed", "0s"))).coerceAtLeast(0.0), total, runCatching { Instant.parse(answer.getString("quotaRefreshTime")) }.getOrNull())
-    } catch (e: Failure) {
-        e.problem
     } catch (e: org.json.JSONException) {
+        Logs.add("kaggle hours", e)
+        Problem.FAILED
+    } catch (e: NumberFormatException) {
         Logs.add("kaggle hours", e)
         Problem.FAILED
     }
 
     /** "5400.5s" is 1.5 hours and a bit. */
-    internal fun toHours(seconds: String) = seconds.removeSuffix("s").toDouble() / 3600
+    internal fun toHours(seconds: String): Double {
+        val value = seconds.removeSuffix("s").toDouble()
+        if (!value.isFinite() || value < 0.0) throw NumberFormatException("invalid quota: $seconds")
+        return value / 3600
+    }
 
     suspend fun user(token: String): String =
         ask(token, "security.OAuthService/IntrospectToken", JSONObject().put("token", token)).optString("username").ifEmpty { throw Failure(Problem.WRONG_TOKEN) }
@@ -98,7 +111,9 @@ object Kaggle {
             if (code != 200) throw Failure(Problem.FAILED, "$code")
             connection.readTimeout = 3_000
             val lines = ArrayList<Line>()
-            val end = System.nanoTime() + 20_000_000_000
+            // Allow longer streaming reads when fetching live test audio from large training logs
+            val maxSeconds = if (all) 60L else 20L
+            val end = System.nanoTime() + maxSeconds * 1_000_000_000L
             try {
                 connection.inputStream.bufferedReader().useLines { every ->
                     for (line in every) { parse(line)?.takeIf { all || !LiveTests.isSound(it.text) }?.let { lines += it }; if (System.nanoTime() > end) break }
@@ -113,7 +128,7 @@ object Kaggle {
     }
 
     /** `data: {…}` while the script runs, `[{…}` and `,{…}` afterwards. */
-    private fun parse(line: String): Line? {
+    internal fun parse(line: String): Line? {
         val from = line.indexOf('{')
         if (from < 0) return null
         return runCatching {
