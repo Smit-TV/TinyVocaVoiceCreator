@@ -149,20 +149,47 @@ class Cloner(app: Application) : AndroidViewModel(app) {
 
     private val lastLog = HashMap<String, Long>()
 
-    /** Rotation-safe state for saving trained voices or earlier checkpoints to a document URI. */
-    private val pendingExports = HashMap<String, File>()
-    private val savingMessages = mutableStateMapOf<String, Int?>()
-    fun savingMessage(voice: Voice, step: Int? = null): Int? = savingMessages[exportKey(voice, step)]
-    fun clearSavingMessage(voice: Voice, step: Int? = null) { savingMessages.remove(exportKey(voice, step)) }
-    fun setSavingMessage(voice: Voice, step: Int?, message: Int?) { savingMessages[exportKey(voice, step)] = message }
-    fun setPendingExport(voice: Voice, step: Int?, file: File) { pendingExports[exportKey(voice, step)] = file }
-    fun pendingExport(voice: Voice, step: Int?): File? = pendingExports[exportKey(voice, step)] ?: if (step == null) trained(voice) else null
+    /** How the saving of a voice goes; kept here because the phone may be turned meanwhile. */
+    private val savingMessages = mutableStateMapOf<String, Int>()
+    private val fetching = mutableStateMapOf<String, Boolean>()
+    /** Voices of earlier steps the user waits for; true when the file is there and the place for it can be asked. */
+    private val wanted = mutableStateMapOf<String, Boolean>()
     private fun exportKey(voice: Voice, step: Int?) = "${voice.id}:${step ?: "final"}"
+    fun savingMessage(voice: Voice, step: Int?): Int? = savingMessages[exportKey(voice, step)]
+    fun clearSavingMessage(voice: Voice, step: Int?) { savingMessages.remove(exportKey(voice, step)) }
+    fun fetching(voice: Voice, step: Int?) = exportKey(voice, step) in fetching
+    fun fetched(voice: Voice, step: Int?) = wanted[exportKey(voice, step)] == true
+    /** The place was asked, or the user went away. */
+    fun notWanted(voice: Voice, step: Int?) { wanted.remove(exportKey(voice, step)) }
+
+    fun fetch(voice: Voice, step: Int, token: String?) {
+        val key = exportKey(voice, step)
+        wanted[key] = false
+        savingMessages[key] = R.string.kept_loading
+        if (key in fetching) return
+        fetching[key] = true
+        viewModelScope.launch {
+            val problem = try {
+                trainedAt(voice, step, token ?: throw Kaggle.Failure(Kaggle.Problem.WRONG_TOKEN))
+                null
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Logs.add("no voice of $step steps", e)
+                when ((e as? Kaggle.Failure)?.problem) { Kaggle.Problem.WRONG_TOKEN -> R.string.kaggle_wrong_token; Kaggle.Problem.NO_CONNECTION -> R.string.kaggle_no_connection; else -> R.string.kept_failed }
+            } finally {
+                fetching.remove(key)
+            }
+            if (problem != null) { savingMessages[key] = problem; wanted.remove(key) }
+            else { savingMessages.remove(key); if (key in wanted) wanted[key] = true }
+        }
+    }
 
     fun saveVoice(voice: Voice, step: Int?, target: android.net.Uri) {
-        val from = pendingExport(voice, step)
-        if (from == null || !from.exists()) {
-            setSavingMessage(voice, step, R.string.training_not_saved)
+        val key = exportKey(voice, step)
+        val from = if (step == null) trained(voice) else File(folder(voice.id + Job.TRAINING.suffix), kept(step)).takeIf { it.exists() }
+        if (from == null) {
+            savingMessages[key] = R.string.training_not_saved
             return
         }
         viewModelScope.launch {
@@ -173,7 +200,7 @@ class Cloner(app: Application) : AndroidViewModel(app) {
                     }
                 }.onFailure { Logs.add("saving voice failed", it) }.isSuccess
             }
-            setSavingMessage(voice, step, if (ok) R.string.training_saved else R.string.training_not_saved)
+            savingMessages[key] = if (ok) R.string.training_saved else R.string.training_not_saved
         }
     }
 
@@ -401,7 +428,7 @@ class Cloner(app: Application) : AndroidViewModel(app) {
             live(key).deleteRecursively()
         }
         for (key in listOf(voice.id + HOURS, voice.id + STEPS)) { amounts.remove(key); prefs.edit().remove(key).apply() }
-        pendingExports.keys.removeAll { it.startsWith("${voice.id}:") }
+        wanted.keys.removeAll { it.startsWith("${voice.id}:") }
         savingMessages.keys.removeAll { it.startsWith("${voice.id}:") }
     }
 

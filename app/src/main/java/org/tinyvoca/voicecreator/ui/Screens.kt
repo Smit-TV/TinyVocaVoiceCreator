@@ -160,7 +160,7 @@ private fun AboutScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.about_permission))
             Text(stringResource(R.string.about_beta))
             Text(stringResource(R.string.about_sentences))
-            Text(stringResource(R.string.about_licenses))
+            Text(stringResource(R.string.about_licenses) + " " + stringResource(R.string.about_licenses_list))
             Text(stringResource(R.string.about_base_models))
         }
     }

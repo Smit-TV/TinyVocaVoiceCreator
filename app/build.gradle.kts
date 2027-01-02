@@ -16,8 +16,8 @@ android {
         applicationId = "org.tinyvoca.voicecreator"
         minSdk = 26
         targetSdk = 36
-        versionCode = 26
-        versionName = "0.19.0"
+        versionCode = 27
+        versionName = "0.20.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

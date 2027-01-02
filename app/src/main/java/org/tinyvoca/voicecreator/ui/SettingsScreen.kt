@@ -66,7 +66,7 @@ internal fun SettingsScreen(bar: @Composable () -> Unit, onAbout: () -> Unit) {
     }
     Screen(stringResource(R.string.settings), bottomBar = bar) { modifier ->
         Column(modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
-            SectionTitle(R.string.section_kaggle)
+            SectionTitle(R.string.kaggle)
             Item(R.string.token, stringResource(R.string.token_about) + "\n" + if (account != null) stringResource(R.string.signed_in, account) else stringResource(if (saved) R.string.token_set else R.string.token_not_set)) { asking = true }
             HorizontalDivider(Modifier.padding(vertical = 8.dp))
             SectionTitle(R.string.section_logs)

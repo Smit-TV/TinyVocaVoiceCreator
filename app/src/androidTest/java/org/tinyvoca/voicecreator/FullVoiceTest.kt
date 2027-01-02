@@ -126,6 +126,17 @@ class FullVoiceTest {
         app.onNodeWithText("Save the voice of 6,000 steps").assertDoesNotExist()
         assertEquals(setOf(3000), cloner.keptSteps(voice!!))
         assertEquals("voice-3000.zip", kotlinx.coroutines.runBlocking { cloner.trainedAt(voice!!, 3000, "none") }.readText())  // there already: Kaggle is not asked
+        // The same as the button does, when the phone is turned or the user goes away meanwhile; on its own page the phone would ask for a place
+        app.onNodeWithContentDescription("Back").performClick(); app.waitForIdle()
+        app.runOnUiThread { cloner.fetch(voice!!, 3000, "none"); app.activity.recreate() }
+        app.waitUntil(5_000) { !cloner.fetching(voice!!, 3000) }
+        assertTrue(cloner.fetched(voice!!, 3000)); assertEquals(null, cloner.savingMessage(voice!!, 3000))
+        app.runOnUiThread { cloner.fetch(voice!!, 3000, "none"); cloner.notWanted(voice!!, 3000) }
+        app.waitUntil(5_000) { !cloner.fetching(voice!!, 3000) }
+        assertTrue(!cloner.fetched(voice!!, 3000))
+        app.runOnUiThread { cloner.fetch(voice!!, 3000, null) }
+        app.waitUntil(5_000) { !cloner.fetching(voice!!, 3000) }
+        assertEquals(R.string.kaggle_wrong_token, cloner.savingMessage(voice!!, 3000))
     }
 
     @Test fun swedishHasOnlyTestSentences() {

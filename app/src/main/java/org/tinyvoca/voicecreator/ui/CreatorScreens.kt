@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -149,7 +150,7 @@ internal fun VoiceCreatorScreen(voice: Voice, quality: Quality, onBack: () -> Un
         BottomButtons(above = {
             // Always in the same place and always with the same name, right after the sentence itself for a screen reader
             val speaking = state == Recorder.State.SPEAKING
-            val readingState = stringResource(R.string.stop_reading)
+            val readingState = stringResource(R.string.reading)
             FilledTonalButton(
                 { if (speaking) recorder.stop() else recorder.say(sentences[at], language) },
                 Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 64.dp).semantics {
@@ -186,7 +187,8 @@ internal fun VoiceCreatorScreen(voice: Voice, quality: Quality, onBack: () -> Un
                 Text(stringResource(R.string.name_language, voice.name, stringResource(language.title)), style = MaterialTheme.typography.titleMedium)
                 LinearProgressIndicator({ done.size / sentences.size.toFloat() }, Modifier.fillMaxWidth().clearAndSetSemantics {})
             }
-            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
+            // In many languages both do not fit beside each other
+            FlowRow(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.recorded_of, done.size, sentences.size))
                 TextButton({ recorder.stop(); pickingSentence = true }, enabled = !busy) {
                     Text(stringResource(R.string.choose_sentence))
@@ -291,7 +293,7 @@ private fun CompareDialog(recorder: Recorder, file: File, onDelete: () -> Unit, 
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete) AlertDialog(
         onDismissRequest = { confirmDelete = false },
-        title = { Text(stringResource(R.string.delete_recording_question)) },
+        title = { Text(stringResource(R.string.delete_recording)) },
         text = { Text(stringResource(R.string.delete_recording_about)) },
         confirmButton = { TextButton({ confirmDelete = false; onDelete() }) { Text(stringResource(R.string.delete)) } },
         dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },

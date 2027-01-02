@@ -42,7 +42,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -66,10 +65,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
 import java.text.NumberFormat
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.tinyvoca.voicecreator.Amounts
 import org.tinyvoca.voicecreator.Cloner
 import org.tinyvoca.voicecreator.Dataset
@@ -335,31 +332,19 @@ private fun Tests(voice: Voice, cloner: Cloner, recorder: Recorder, training: Cl
 @Composable
 private fun SaveVoice(voice: Voice, cloner: Cloner, step: Int? = null) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
+    val activity = LocalActivity.current as ComponentActivity
     val said = cloner.savingMessage(voice, step)
-    var loading by rememberSaveable { mutableStateOf(false) }
+    val loading = cloner.fetching(voice, step)
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { target ->
         if (target != null) cloner.saveVoice(voice, step, target)
     }
     val name = voice.name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim()
+    val fetched = cloner.fetched(voice, step)
+    LaunchedEffect(fetched) { if (fetched) { cloner.notWanted(voice, step); save.launch("$name $step.zip") } }
+    DisposableEffect(Unit) { onDispose { if (!activity.isChangingConfigurations) cloner.notWanted(voice, step) } }
     val go: () -> Unit = {
         cloner.clearSavingMessage(voice, step)
-        if (step == null) save.launch("$name.zip")
-        else if (!loading) scope.launch {
-            loading = true
-            cloner.setSavingMessage(voice, step, R.string.kept_loading)
-            val err = try {
-                val downloaded = cloner.trainedAt(voice, step, KaggleKey(context).get() ?: throw Kaggle.Failure(Kaggle.Problem.WRONG_TOKEN))
-                cloner.setPendingExport(voice, step, downloaded)
-                save.launch("$name $step.zip")
-                null
-            } catch (e: Kaggle.Failure) {
-                when (e.problem) { Kaggle.Problem.WRONG_TOKEN -> R.string.kaggle_wrong_token; Kaggle.Problem.NO_CONNECTION -> R.string.kaggle_no_connection; else -> R.string.kept_failed }
-            } finally {
-                loading = false
-            }
-            cloner.setSavingMessage(voice, step, err)
-        }
+        if (step == null) save.launch("$name.zip") else cloner.fetch(voice, step, KaggleKey(context).get())
     }
     if (step == null) Button(go, wide) { Text(stringResource(R.string.training_save)) }
     else OutlinedButton(go, wide, enabled = !loading) {

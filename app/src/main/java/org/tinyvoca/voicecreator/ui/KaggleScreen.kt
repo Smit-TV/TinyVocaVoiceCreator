@@ -82,9 +82,8 @@ internal fun KaggleScreen(voices: List<Voice>, cloner: Cloner, bar: @Composable 
     LaunchedEffect(token, tries, seen) {
         while (seen) {
             token?.let { token ->
-                for ((voice, job, work) in sent) {
-                    if (work.step == Cloner.Step.WORKING) cloner.look(voice, token, job)
-                }
+                // look() itself leaves out what is not running; what is sent can change while this goes on
+                for (voice in voices) for (job in Job.entries) cloner.look(voice, token, job)
             }
             delay(20_000)
         }

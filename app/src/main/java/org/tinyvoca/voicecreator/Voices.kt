@@ -31,6 +31,9 @@ class Voices(app: Application) : AndroidViewModel(app) {
     private val prefs = app.getSharedPreferences("voices", Context.MODE_PRIVATE)
     private val recordings = File(app.filesDir, "recordings")
 
+    /** Entries this version cannot read; they are written back with the others, so that nothing is lost. */
+    private val unread = ArrayList<Any>()
+
     var all by mutableStateOf(load()); private set
 
     operator fun get(id: String) = all.firstOrNull { it.id == id }
@@ -55,13 +58,14 @@ class Voices(app: Application) : AndroidViewModel(app) {
         all = voices
         prefs.edit().putString("all", JSONArray(voices.map {
             JSONObject().put("id", it.id).put("name", it.name).put("kind", it.kind.name).put("language", it.language.tag).put("description", it.description)
-        }).toString()).apply()
+        } + unread).toString()).apply()
     }
 
     private fun load(): List<Voice> {
         val text = prefs.getString("all", null) ?: return before()
         val array = runCatching { JSONArray(text) }.getOrElse {
             Logs.add("voices could not be read", it)
+            prefs.edit().putString("damaged-${System.currentTimeMillis()}", text).apply()  // the next change writes over the list
             return emptyList()
         }
         return (0 until array.length()).mapNotNull { i ->
@@ -74,7 +78,7 @@ class Voices(app: Application) : AndroidViewModel(app) {
                     Language.entries.first { it.tag == v.getString("language") },
                     v.optString("description"),
                 )
-            }.onFailure { Logs.add("voice entry skipped", it) }.getOrNull()
+            }.onFailure { Logs.add("voice entry skipped", it); unread += array.get(i) }.getOrNull()
         }
     }
 

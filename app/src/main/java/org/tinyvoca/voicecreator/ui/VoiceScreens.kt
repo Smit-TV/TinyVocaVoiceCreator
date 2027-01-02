@@ -99,7 +99,7 @@ internal fun VoicesScreen(voices: List<Voice>, recorder: Recorder, bar: @Composa
         ) {
             Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(8.dp), Alignment.CenterHorizontally) {
                 Text(stringResource(R.string.no_voices), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.empty_voices_hint), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text(stringResource(R.string.empty_voices_hint), Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
             Button(onCreate, wide) { Text(stringResource(R.string.create_voice)) }
         } else LazyColumn(modifier.padding(horizontal = 12.dp, vertical = 8.dp).semantics { collectionInfo = CollectionInfo(rowCount = voices.size, columnCount = 1) }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -316,17 +316,17 @@ internal fun VoiceScreen(voice: Voice, onBack: () -> Unit, onQuality: (Quality) 
                 val stateWord = stringResource(if (tipsOpen) R.string.expanded else R.string.collapsed)
                 OutlinedCard(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)) {
                     Column(Modifier.padding(vertical = 8.dp)) {
-                        Row(
+                        // Below each other: long words of some languages do not fit beside each other
+                        Column(
                             Modifier
                                 .fillMaxWidth()
                                 .clickable(role = Role.Button) { tipsOpen = !tipsOpen }
                                 .semantics { stateDescription = stateWord }
                                 .heightIn(min = 48.dp)
                                 .padding(horizontal = 16.dp, vertical = 4.dp),
-                            Arrangement.SpaceBetween,
-                            Alignment.CenterVertically,
+                            Arrangement.Center,
                         ) {
-                            Text(stringResource(R.string.how_to_read), Modifier.weight(1f).semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(R.string.how_to_read), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
                             Text(stringResource(if (tipsOpen) R.string.instructions_hide else R.string.instructions_show), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         }
                         if (tipsOpen) Column(Modifier.semantics(mergeDescendants = true) {}.padding(bottom = 4.dp)) {

@@ -56,7 +56,9 @@ class Recorder(app: Application) : AndroidViewModel(app) {
                     .build(),
             )
             .setOnAudioFocusChangeListener { change ->
-                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) stop()
+                // A recording goes on: stop() would throw it away, and the user hears afterwards whether it is still good
+                val listening = state == State.PLAYING || state == State.SPEAKING
+                if (listening && (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)) stop()
             }
             .build()
         focusRequest = req

@@ -53,7 +53,9 @@ class TranslationsTest {
             for (it in found) {
                 val words = it.layoutInput.text.text
                 val lines = 0 until it.lineCount
-                val outside = it.multiParagraph.height > it.size.height + 1 || lines.any { n -> it.getLineRight(n) - it.getLineLeft(n) > it.size.width + 1 || it.isLineEllipsized(n) }
+                // In a line with two directions the space at its end is measured too, though nobody sees it
+                val space = with(it.layoutInput.density) { it.layoutInput.style.fontSize.toPx() } / 2
+                val outside = it.multiParagraph.height > it.size.height + 1 || lines.any { n -> it.getLineRight(n) - it.getLineLeft(n) > it.size.width + 1 + (if (words.getOrNull(it.getLineEnd(n) - 1) == ' ') space else 0f) || it.isLineEllipsized(n) }
                 // These languages may break a line inside a word
                 val broken = tag !in setOf("ja", "ko", "th", "zh") && lines.toList().dropLast(1).any { n -> it.getLineEnd(n).let { end -> words[end - 1].isLetter() && words[end].isLetter() } }
                 if (outside || broken) cut += "$tag, $screen, ${if (outside) "outside" else "broken word"}: $words"

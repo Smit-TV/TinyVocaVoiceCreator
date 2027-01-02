@@ -411,7 +411,7 @@
     </plurals>
 
     <string name="language_test_only">Test sentences only (Tiny Voca Fast cannot use a trained voice yet)</string>
-    <string name="language_borrowed">Starts from another language model; needs more steps</string>
+    <string name="language_borrowed">Starts from the model of another language; needs more steps</string>
     <string name="language_hebrew_short">About 1 hour of sentences available</string>
     <string name="pieces_short_warning">Less than 1 minute of speech is selected. About 1 minute or more of clear speech usually gives better results.</string>
     <string name="open_kaggle_work">Manage on Kaggle</string>
@@ -422,20 +422,17 @@
     <string name="clear_logs_about">Delete saved app logs from this device.</string>
     <string name="logs_cleared">The logs are cleared.</string>
     <string name="delete_recording">Delete this recording</string>
-    <string name="delete_recording_question">Delete this recording?</string>
     <string name="delete_recording_about">You can record this sentence again later.</string>
     <string name="choose_sentence">Choose sentence</string>
     <string name="sentence_number">Sentence %1$d</string>
-    <string name="stop_playing">Stop playing</string>
-    <string name="stop_reading">Stop reading</string>
-    <string name="about_licenses">Built with open-source software and datasets: Tiny Voca Voice Creator (Apache 2.0), VoxCPM2 (Apache 2.0), tiny-voca and tiny-voca-ru (Apache 2.0), Whisper and Silero VAD (MIT), wav2vec2 (Apache 2.0), Qwen3-4B (Apache 2.0), and Mozilla Common Voice (CC0).</string>
+    <string name="about_licenses">Built with open-source software and data:</string>
+    <string name="about_licenses_list" translatable="false">Tiny Voca Voice Creator (Apache 2.0), VoxCPM2 (Apache 2.0), tiny-voca, tiny-voca-ru (Apache 2.0), Whisper, Silero VAD (MIT), wav2vec2 (Apache 2.0), Qwen3-4B (Apache 2.0), Mozilla Common Voice (CC0)</string>
     <string name="about_base_models">Training begins from a published Tiny Voca model. Most are Apache 2.0; Greek and Portuguese are CC BY 4.0, and Swahili is CC BY-SA 4.0. The exported voice file includes its model and license details.</string>
     <string name="training_hours_hint">Available this week: %1$s of %2$s hours.</string>
     <string name="empty_voices_hint">Pick one of three ways to make a voice for Tiny Voca Fast: read 20 sentences, choose old recordings, or describe how it should sound.</string>
     <string name="more_options_for">More options for %1$s</string>
     <string name="instructions_show">Show recording tips</string>
     <string name="instructions_hide">Hide recording tips</string>
-    <string name="section_kaggle">Kaggle</string>
     <string name="section_logs">Logs and troubleshooting</string>
     <string name="section_info">Community and info</string>
     <string name="expanded">Expanded</string>
