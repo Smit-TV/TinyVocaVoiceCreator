@@ -321,6 +321,7 @@
     <string name="section_info">커뮤니티 및 정보</string>
     <string name="expanded">펼쳐짐</string>
     <string name="collapsed">접힘</string>
+    <string name="recording_interrupted">다른 소리 때문에 녹음이 중단되었습니다. 이 문장을 다시 녹음해 주세요.</string>
     <string name="arabic">아랍어</string>
     <string name="burmese">버마어</string>
     <string name="chinese">중국어</string>

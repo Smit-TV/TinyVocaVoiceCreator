@@ -326,6 +326,7 @@
     <string name="section_info">Topluluk ve bilgi</string>
     <string name="expanded">Genişletildi</string>
     <string name="collapsed">Daraltıldı</string>
+    <string name="recording_interrupted">Başka bir ses kaydı yarıda kesti. Lütfen bu cümleyi yeniden kaydedin.</string>
     <string name="arabic">Arapça</string>
     <string name="burmese">Birman dili</string>
     <string name="chinese">Çince</string>

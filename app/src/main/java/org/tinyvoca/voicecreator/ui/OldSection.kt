@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.io.File
@@ -125,10 +124,9 @@ private fun clearness(noise: Int) = when (noise) { 0 -> R.string.piece_clear; 1 
 @Composable
 private fun RowScope.Play(file: File, name: String, heard: File?, recorder: Recorder, onPlay: () -> Unit) {
     val playing = heard == file && recorder.state == Recorder.State.PLAYING
-    val playingState = stringResource(R.string.playing)
     FilledTonalButton(
         { if (playing) recorder.stop() else { onPlay(); recorder.play(file, Recorder.Version.ORIGINAL) } },
-        Modifier.weight(1f).heightIn(min = 56.dp).semantics { if (playing) stateDescription = playingState },
+        Modifier.weight(1f).heightIn(min = 56.dp),
     ) {
         Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
         Text(name, Modifier.weight(1f))

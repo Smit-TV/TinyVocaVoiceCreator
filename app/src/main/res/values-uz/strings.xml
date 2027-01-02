@@ -326,6 +326,7 @@
     <string name="section_info">Hamjamiyat va ma\'lumot</string>
     <string name="expanded">Yoyilgan</string>
     <string name="collapsed">Yig\'ilgan</string>
+    <string name="recording_interrupted">Boshqa tovush yozishni uzib qo\'ydi. Iltimos, bu gapni qayta yozing.</string>
     <string name="arabic">Arab</string>
     <string name="burmese">Birman</string>
     <string name="chinese">Xitoy</string>

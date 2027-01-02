@@ -59,7 +59,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -365,12 +364,11 @@ private fun Waiting(work: Cloner.Work, now: Long, offline: Boolean, token: Boole
 @Composable
 private fun Sentences(sentences: List<Cloner.Sentence>, recorder: Recorder) {
     var heard by remember { mutableStateOf<File?>(null) }
-    val playingState = stringResource(R.string.playing)
     for (sentence in sentences) {
         val playing = heard == sentence.file && recorder.state == Recorder.State.PLAYING
         FilledTonalButton(
             { if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } },
-            wide.semantics { if (playing) stateDescription = playingState },
+            wide,
         ) {
             Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
             Text(sentence.text, Modifier.weight(1f))
@@ -384,7 +382,6 @@ private fun Sentences(sentences: List<Cloner.Sentence>, recorder: Recorder) {
 private fun Choice(voice: Voice, voices: List<Cloner.Sentence>, cloner: Cloner, recorder: Recorder) {
     var heard by remember { mutableStateOf<File?>(null) }
     val chosen = cloner.chosen(voice)
-    val playingState = stringResource(R.string.playing)
     voices.firstOrNull()?.let { Text(stringResource(R.string.design_text, it.text), text) }
     Column(Modifier.selectableGroup()) {
         voices.forEachIndexed { i, sentence ->
@@ -393,7 +390,7 @@ private fun Choice(voice: Voice, voices: List<Cloner.Sentence>, cloner: Cloner, 
             Row(text.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
                 FilledTonalButton(
                     { if (playing) recorder.stop() else { heard = sentence.file; recorder.play(sentence.file, Recorder.Version.ORIGINAL) } },
-                    Modifier.weight(1f).heightIn(min = 56.dp).semantics { if (playing) stateDescription = playingState },
+                    Modifier.weight(1f).heightIn(min = 56.dp),
                 ) {
                     Icon(if (playing) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
                     Text(name)

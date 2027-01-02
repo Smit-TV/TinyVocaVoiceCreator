@@ -326,6 +326,7 @@
     <string name="section_info">समुदाय र जानकारी</string>
     <string name="expanded">फैलाइएको</string>
     <string name="collapsed">खुम्च्याइएको</string>
+    <string name="recording_interrupted">अर्को आवाजले रेकर्डिङ रोक्यो। कृपया यो वाक्य फेरि रेकर्ड गर्नुहोस्।</string>
     <string name="arabic">अरबी</string>
     <string name="burmese">बर्मेली</string>
     <string name="chinese">चिनियाँ</string>

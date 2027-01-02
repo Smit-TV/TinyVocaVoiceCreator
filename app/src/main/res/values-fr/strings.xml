@@ -326,6 +326,7 @@
     <string name="section_info">Communauté et informations</string>
     <string name="expanded">Développé</string>
     <string name="collapsed">Réduit</string>
+    <string name="recording_interrupted">Un autre son a interrompu l\'enregistrement. Veuillez enregistrer cette phrase à nouveau.</string>
     <string name="arabic">Arabe</string>
     <string name="burmese">Birman</string>
     <string name="chinese">Chinois</string>

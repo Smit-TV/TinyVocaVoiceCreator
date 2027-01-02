@@ -72,7 +72,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.intl.LocaleList
@@ -112,7 +111,7 @@ internal fun VoiceCreatorScreen(voice: Voice, quality: Quality, onBack: () -> Un
     val finished = done.isNotEmpty() && sentences.indices.all { it in done || it in skipped }
     val file = recorder.file(voice, at)
     val state = recorder.state
-    val go = { to: Int -> recorder.stop(); at = to.coerceIn(sentences.indices) }
+    val go = { to: Int -> recorder.stop(); recorder.interrupted = false; at = to.coerceIn(sentences.indices) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         refused = !allowed
         if (allowed) recorder.record(file)
@@ -148,14 +147,11 @@ internal fun VoiceCreatorScreen(voice: Voice, quality: Quality, onBack: () -> Un
     Screen(stringResource(R.string.voice_creator), onBack, bottomBar = {
         val last = at == sentences.lastIndex
         BottomButtons(above = {
-            // Always in the same place and always with the same name, right after the sentence itself for a screen reader
+            // Always with the same name and no state: a screen reader would say the change over the sentence
             val speaking = state == Recorder.State.SPEAKING
-            val readingState = stringResource(R.string.reading)
             FilledTonalButton(
                 { if (speaking) recorder.stop() else recorder.say(sentences[at], language) },
-                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 64.dp).semantics {
-                    if (speaking) stateDescription = readingState
-                },
+                Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp).heightIn(min = 64.dp),
                 enabled = !busy,
             ) {
                 Icon(if (speaking) painterResource(R.drawable.ic_stop) else rememberVectorPainter(Icons.Default.PlayArrow), contentDescription = null, Modifier.padding(end = 8.dp))
@@ -243,13 +239,13 @@ internal fun VoiceCreatorScreen(voice: Voice, quality: Quality, onBack: () -> Un
             if (at in done) OutlinedButton({ recorder.stop(); comparing = true }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !busy) {
                 Text(stringResource(R.string.compare))
             }
-            if (refused || recorder.failed) Surface(
+            if (refused || recorder.failed || recorder.interrupted) Surface(
                 Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.errorContainer,
             ) {
                 Text(
-                    stringResource(if (refused) R.string.microphone_needed else R.string.recorder_failed),
+                    stringResource(if (refused) R.string.microphone_needed else if (recorder.interrupted) R.string.recording_interrupted else R.string.recorder_failed),
                     Modifier.padding(14.dp),
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )

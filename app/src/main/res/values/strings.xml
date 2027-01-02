@@ -437,4 +437,5 @@
     <string name="section_info">Community and info</string>
     <string name="expanded">Expanded</string>
     <string name="collapsed">Collapsed</string>
+    <string name="recording_interrupted">Another sound interrupted the recording. Please record this sentence again.</string>
 </resources>

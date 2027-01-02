@@ -321,6 +321,7 @@
     <string name="section_info">Komunitas dan informasi</string>
     <string name="expanded">Dibentangkan</string>
     <string name="collapsed">Diciutkan</string>
+    <string name="recording_interrupted">Suara lain menghentikan rekaman. Silakan rekam lagi kalimat ini.</string>
     <string name="arabic">Arab</string>
     <string name="burmese">Burma</string>
     <string name="chinese">Tionghoa</string>

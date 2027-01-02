@@ -326,6 +326,7 @@
     <string name="section_info">কমিউনিটি ও তথ্য</string>
     <string name="expanded">প্রসারিত</string>
     <string name="collapsed">সংকুচিত</string>
+    <string name="recording_interrupted">অন্য একটি শব্দ রেকর্ডিং থামিয়ে দিয়েছে। অনুগ্রহ করে এই বাক্যটি আবার রেকর্ড করুন।</string>
     <string name="arabic">আরবি</string>
     <string name="burmese">বর্মি</string>
     <string name="chinese">চীনা</string>

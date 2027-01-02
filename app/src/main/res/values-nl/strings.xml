@@ -326,6 +326,7 @@
     <string name="section_info">Community en informatie</string>
     <string name="expanded">Uitgevouwen</string>
     <string name="collapsed">Samengevouwen</string>
+    <string name="recording_interrupted">Een ander geluid heeft de opname onderbroken. Neem deze zin opnieuw op.</string>
     <string name="arabic">Arabisch</string>
     <string name="burmese">Birmaans</string>
     <string name="chinese">Chinees</string>

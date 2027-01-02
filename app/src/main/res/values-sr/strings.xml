@@ -331,6 +331,7 @@
     <string name="section_info">Заједница и информације</string>
     <string name="expanded">Проширено</string>
     <string name="collapsed">Скупљено</string>
+    <string name="recording_interrupted">Други звук је прекинуо снимање. Снимите ову реченицу поново.</string>
     <string name="arabic">Арапски</string>
     <string name="burmese">Бурмански</string>
     <string name="chinese">Кинески</string>

@@ -326,6 +326,7 @@
     <string name="section_info">Общност и информация</string>
     <string name="expanded">Разгънато</string>
     <string name="collapsed">Свито</string>
+    <string name="recording_interrupted">Друг звук прекъсна записа. Моля, запишете това изречение отново.</string>
     <string name="arabic">Арабски</string>
     <string name="burmese">Бирмански</string>
     <string name="chinese">Китайски</string>

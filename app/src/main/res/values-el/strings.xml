@@ -326,6 +326,7 @@
     <string name="section_info">Κοινότητα και πληροφορίες</string>
     <string name="expanded">Ανεπτυγμένο</string>
     <string name="collapsed">Συμπτυγμένο</string>
+    <string name="recording_interrupted">Ένας άλλος ήχος διέκοψε την ηχογράφηση. Ηχογραφήστε ξανά αυτή την πρόταση.</string>
     <string name="arabic">Αραβικά</string>
     <string name="burmese">Βιρμανικά</string>
     <string name="chinese">Κινεζικά</string>

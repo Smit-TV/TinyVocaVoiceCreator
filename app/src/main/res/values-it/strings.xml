@@ -326,6 +326,7 @@
     <string name="section_info">Comunità e informazioni</string>
     <string name="expanded">Espanso</string>
     <string name="collapsed">Compresso</string>
+    <string name="recording_interrupted">Un altro suono ha interrotto la registrazione. Registra di nuovo questa frase.</string>
     <string name="arabic">Arabo</string>
     <string name="burmese">Birmano</string>
     <string name="chinese">Cinese</string>

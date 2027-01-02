@@ -331,6 +331,7 @@
     <string name="section_info">קהילה ומידע</string>
     <string name="expanded">מורחב</string>
     <string name="collapsed">מכווץ</string>
+    <string name="recording_interrupted">צליל אחר קטע את ההקלטה. נא להקליט את המשפט הזה שוב.</string>
     <string name="arabic">ערבית</string>
     <string name="burmese">בורמזית</string>
     <string name="chinese">סינית</string>

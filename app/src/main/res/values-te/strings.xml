@@ -326,6 +326,7 @@
     <string name="section_info">సంఘం, సమాచారం</string>
     <string name="expanded">విస్తరించబడింది</string>
     <string name="collapsed">కుదించబడింది</string>
+    <string name="recording_interrupted">వేరే శబ్దం వల్ల రికార్డింగ్ ఆగిపోయింది. దయచేసి ఈ వాక్యాన్ని మళ్లీ రికార్డ్ చేయండి.</string>
     <string name="arabic">అరబిక్</string>
     <string name="burmese">బర్మీస్</string>
     <string name="chinese">చైనీస్</string>

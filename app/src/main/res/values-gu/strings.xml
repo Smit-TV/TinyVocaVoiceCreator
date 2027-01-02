@@ -326,6 +326,7 @@
     <string name="section_info">સમુદાય અને માહિતી</string>
     <string name="expanded">વિસ્તૃત</string>
     <string name="collapsed">સંકુચિત</string>
+    <string name="recording_interrupted">બીજા અવાજથી રેકોર્ડિંગ અટકી ગયું. કૃપા કરીને આ વાક્ય ફરી રેકોર્ડ કરો.</string>
     <string name="arabic">અરબી</string>
     <string name="burmese">બર્મીઝ</string>
     <string name="chinese">ચાઇનીઝ</string>

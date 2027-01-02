@@ -326,6 +326,7 @@
     <string name="section_info">Yhteisö ja tiedot</string>
     <string name="expanded">Laajennettu</string>
     <string name="collapsed">Tiivistetty</string>
+    <string name="recording_interrupted">Toinen ääni keskeytti äänityksen. Äänitä tämä lause uudelleen.</string>
     <string name="arabic">Arabia</string>
     <string name="burmese">Burma</string>
     <string name="chinese">Kiina</string>

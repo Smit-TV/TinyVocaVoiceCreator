@@ -326,6 +326,7 @@
     <string name="section_info">برادری اور معلومات</string>
     <string name="expanded">کھلا ہوا</string>
     <string name="collapsed">بند</string>
+    <string name="recording_interrupted">دوسری آواز نے ریکارڈنگ روک دی۔ براہ کرم یہ جملہ دوبارہ ریکارڈ کریں۔</string>
     <string name="arabic">عربی</string>
     <string name="burmese">برمی</string>
     <string name="chinese">چینی</string>

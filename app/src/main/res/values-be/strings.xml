@@ -336,6 +336,7 @@
     <string name="section_info">Супольнасць і інфармацыя</string>
     <string name="expanded">Разгорнута</string>
     <string name="collapsed">Згорнута</string>
+    <string name="recording_interrupted">Запіс перапыніў іншы гук. Калі ласка, запішыце гэты сказ яшчэ раз.</string>
     <string name="arabic">Арабская</string>
     <string name="burmese">Бірманская</string>
     <string name="chinese">Кітайская</string>

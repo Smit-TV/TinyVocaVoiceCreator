@@ -326,6 +326,7 @@
     <string name="section_info">समुदायः सूचना च</string>
     <string name="expanded">विस्तृतम्</string>
     <string name="collapsed">सङ्कुचितम्</string>
+    <string name="recording_interrupted">अन्यः ध्वनिः ध्वनिमुद्रणं व्यवारयत्। कृपया एतत् वाक्यं पुनः ध्वनिमुद्रितं करोतु।</string>
     <string name="arabic">अरबी</string>
     <string name="burmese">बर्मी</string>
     <string name="chinese">चीनी</string>

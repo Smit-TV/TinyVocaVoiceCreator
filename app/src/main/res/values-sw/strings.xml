@@ -326,6 +326,7 @@
     <string name="section_info">Jumuiya na taarifa</string>
     <string name="expanded">Imepanuliwa</string>
     <string name="collapsed">Imekunjwa</string>
+    <string name="recording_interrupted">Sauti nyingine imekatiza kurekodi. Tafadhali rekodi sentensi hii tena.</string>
     <string name="arabic">Kiarabu</string>
     <string name="burmese">Kiburma</string>
     <string name="chinese">Kichina</string>

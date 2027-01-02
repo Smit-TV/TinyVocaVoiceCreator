@@ -326,6 +326,7 @@
     <string name="section_info">Ekibiina n\'ebikwata ku app</string>
     <string name="expanded">Kigguddwa</string>
     <string name="collapsed">Kizingiddwa</string>
+    <string name="recording_interrupted">Eddoboozi eddala liyimirizza okukwata. Kwata sentensi eno nate.</string>
     <string name="arabic">Luwarabu</string>
     <string name="burmese">Lubbama</string>
     <string name="chinese">Lucayina</string>

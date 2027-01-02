@@ -326,6 +326,7 @@
     <string name="section_info">Community und Informationen</string>
     <string name="expanded">Ausgeklappt</string>
     <string name="collapsed">Eingeklappt</string>
+    <string name="recording_interrupted">Ein anderer Ton hat die Aufnahme unterbrochen. Bitte nimm diesen Satz noch einmal auf.</string>
     <string name="arabic">Arabisch</string>
     <string name="burmese">Birmanisch</string>
     <string name="chinese">Chinesisch</string>

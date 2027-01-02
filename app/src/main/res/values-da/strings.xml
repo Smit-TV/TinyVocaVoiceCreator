@@ -326,6 +326,7 @@
     <string name="section_info">Fællesskab og information</string>
     <string name="expanded">Udvidet</string>
     <string name="collapsed">Skjult</string>
+    <string name="recording_interrupted">En anden lyd afbrød optagelsen. Optag denne sætning igen.</string>
     <string name="arabic">Arabisk</string>
     <string name="burmese">Burmesisk</string>
     <string name="chinese">Kinesisk</string>

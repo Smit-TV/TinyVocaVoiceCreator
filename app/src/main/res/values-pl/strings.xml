@@ -336,6 +336,7 @@
     <string name="section_info">Społeczność i informacje</string>
     <string name="expanded">Rozwinięte</string>
     <string name="collapsed">Zwinięte</string>
+    <string name="recording_interrupted">Inny dźwięk przerwał nagrywanie. Nagraj to zdanie jeszcze raz.</string>
     <string name="arabic">Arabski</string>
     <string name="burmese">Birmański</string>
     <string name="chinese">Chiński</string>

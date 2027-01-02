@@ -326,6 +326,7 @@
     <string name="section_info">കമ്മ്യൂണിറ്റിയും വിവരങ്ങളും</string>
     <string name="expanded">വികസിപ്പിച്ചു</string>
     <string name="collapsed">ചുരുക്കി</string>
+    <string name="recording_interrupted">മറ്റൊരു ശബ്ദം റെക്കോർഡിങ് തടസ്സപ്പെടുത്തി. ദയവായി ഈ വാക്യം വീണ്ടും റെക്കോർഡ് ചെയ്യുക.</string>
     <string name="arabic">അറബിക്</string>
     <string name="burmese">ബർമീസ്</string>
     <string name="chinese">ചൈനീസ്</string>

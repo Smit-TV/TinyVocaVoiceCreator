@@ -346,6 +346,7 @@
     <string name="section_info">المجتمع والمعلومات</string>
     <string name="expanded">موسّع</string>
     <string name="collapsed">مطوي</string>
+    <string name="recording_interrupted">قاطع صوت آخر التسجيل. يُرجى تسجيل هذه الجملة مرة أخرى.</string>
     <string name="arabic">العربية</string>
     <string name="burmese">البورمية</string>
     <string name="chinese">الصينية</string>

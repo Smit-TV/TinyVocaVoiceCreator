@@ -326,6 +326,7 @@
     <string name="section_info">ප්‍රජාව සහ තොරතුරු</string>
     <string name="expanded">දිගහැර ඇත</string>
     <string name="collapsed">හකුළා ඇත</string>
+    <string name="recording_interrupted">වෙනත් ශබ්දයක් නිසා පටිගත කිරීම නතර විය. කරුණාකර මෙම වාක්‍යය නැවත පටිගත කරන්න.</string>
     <string name="arabic">අරාබි</string>
     <string name="burmese">බුරුම</string>
     <string name="chinese">චීන</string>

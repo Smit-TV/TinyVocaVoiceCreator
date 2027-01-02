@@ -326,6 +326,7 @@
     <string name="section_info">Қауымдастық және ақпарат</string>
     <string name="expanded">Жайылған</string>
     <string name="collapsed">Жиылған</string>
+    <string name="recording_interrupted">Басқа дыбыс жазуды үзіп жіберді. Бұл сөйлемді қайта жазыңыз.</string>
     <string name="arabic">Араб тілі</string>
     <string name="burmese">Бирма тілі</string>
     <string name="chinese">Қытай тілі</string>

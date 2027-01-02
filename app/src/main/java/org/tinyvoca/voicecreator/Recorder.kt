@@ -40,6 +40,9 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     /** Why the sentence could not be read aloud, until the user has seen it. */
     var unread by mutableStateOf<Prompter.Problem?>(null)
 
+    /** Another sound ended the last recording: the user has to know that it must be repeated. */
+    var interrupted by mutableStateOf(false)
+
     private val prompter = Prompter(app)
     private val audioManager = app.getSystemService(AudioManager::class.java)
     private var focusRequest: AudioFocusRequest? = null
@@ -56,9 +59,12 @@ class Recorder(app: Application) : AndroidViewModel(app) {
                     .build(),
             )
             .setOnAudioFocusChangeListener { change ->
-                // A recording goes on: stop() would throw it away, and the user hears afterwards whether it is still good
-                val listening = state == State.PLAYING || state == State.SPEAKING
-                if (listening && (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT)) stop()
+                if (change == AudioManager.AUDIOFOCUS_LOSS || change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) {
+                    // An alarm or a call would be heard in the recording, so it is thrown away; the one before it stays
+                    val recording = state == State.GET_READY || state == State.RECORDING
+                    stop()
+                    interrupted = recording
+                }
             }
             .build()
         focusRequest = req
@@ -107,6 +113,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     fun record(target: File) {
         stop()
         failed = false
+        interrupted = false
         requestFocus()
         state = State.GET_READY
         val before = job
@@ -192,6 +199,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     fun play(file: File, version: Version = chosen(file)) {
         stop()
         failed = false
+        interrupted = false
         requestFocus()
         state = State.PLAYING
         playing = version
@@ -218,6 +226,7 @@ class Recorder(app: Application) : AndroidViewModel(app) {
     fun say(sentence: String, language: Language) {
         stop()
         failed = false
+        interrupted = false
         unread = null
         requestFocus()
         state = State.SPEAKING

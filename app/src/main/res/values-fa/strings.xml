@@ -326,6 +326,7 @@
     <string name="section_info">انجمن و اطلاعات</string>
     <string name="expanded">بازشده</string>
     <string name="collapsed">جمع‌شده</string>
+    <string name="recording_interrupted">صدای دیگری ضبط را قطع کرد. لطفاً این جمله را دوباره ضبط کنید.</string>
     <string name="arabic">عربی</string>
     <string name="burmese">برمه‌ای</string>
     <string name="chinese">چینی</string>

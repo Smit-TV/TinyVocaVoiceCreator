@@ -321,6 +321,7 @@
     <string name="section_info">ชุมชนและข้อมูล</string>
     <string name="expanded">ขยายอยู่</string>
     <string name="collapsed">ยุบอยู่</string>
+    <string name="recording_interrupted">เสียงอื่นขัดจังหวะการอัด โปรดอัดประโยคนี้ใหม่</string>
     <string name="arabic">อาหรับ</string>
     <string name="burmese">พม่า</string>
     <string name="chinese">จีน</string>

@@ -336,6 +336,7 @@
     <string name="section_info">Сообщество и информация</string>
     <string name="expanded">Развёрнуто</string>
     <string name="collapsed">Свёрнуто</string>
+    <string name="recording_interrupted">Запись прервал другой звук. Пожалуйста, запишите это предложение ещё раз.</string>
     <string name="arabic">Арабский</string>
     <string name="burmese">Бирманский</string>
     <string name="chinese">Китайский</string>

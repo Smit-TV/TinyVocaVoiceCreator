@@ -321,6 +321,7 @@
     <string name="section_info">Cộng đồng và thông tin</string>
     <string name="expanded">Đã mở rộng</string>
     <string name="collapsed">Đã thu gọn</string>
+    <string name="recording_interrupted">Âm thanh khác đã làm gián đoạn việc ghi. Vui lòng ghi lại câu này.</string>
     <string name="arabic">Tiếng Ả Rập</string>
     <string name="burmese">Tiếng Miến Điện</string>
     <string name="chinese">Tiếng Trung</string>
