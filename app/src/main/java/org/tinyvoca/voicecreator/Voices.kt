@@ -60,9 +60,21 @@ class Voices(app: Application) : AndroidViewModel(app) {
 
     private fun load(): List<Voice> {
         val text = prefs.getString("all", null) ?: return before()
-        val array = JSONArray(text)
-        return List(array.length()) { array.getJSONObject(it) }.map { v ->
-            Voice(v.getString("id"), v.getString("name"), Kind.valueOf(v.getString("kind")), Language.entries.first { it.tag == v.getString("language") }, v.getString("description"))
+        val array = runCatching { JSONArray(text) }.getOrElse {
+            Logs.add("voices could not be read", it)
+            return emptyList()
+        }
+        return (0 until array.length()).mapNotNull { i ->
+            runCatching {
+                val v = array.getJSONObject(i)
+                Voice(
+                    v.getString("id"),
+                    v.getString("name"),
+                    Kind.valueOf(v.getString("kind")),
+                    Language.entries.first { it.tag == v.getString("language") },
+                    v.optString("description"),
+                )
+            }.onFailure { Logs.add("voice entry skipped", it) }.getOrNull()
         }
     }
 

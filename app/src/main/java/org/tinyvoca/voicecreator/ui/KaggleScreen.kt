@@ -12,8 +12,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,6 +32,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -77,30 +81,64 @@ internal fun KaggleScreen(voices: List<Voice>, cloner: Cloner, bar: @Composable 
     LifecycleResumeEffect(Unit) { seen = true; onPauseOrDispose { seen = false } }
     LaunchedEffect(token, tries, seen) {
         while (seen) {
-            token?.let { token -> for (voice in voices) for (job in Job.entries) cloner.look(voice, token, job) }
+            token?.let { token ->
+                for ((voice, job, work) in sent) {
+                    if (work.step == Cloner.Step.WORKING) cloner.look(voice, token, job)
+                }
+            }
             delay(20_000)
         }
     }
     Screen(stringResource(R.string.kaggle), bottomBar = bar) { modifier ->
         Column(modifier.verticalScroll(rememberScrollState()).padding(16.dp), Arrangement.spacedBy(16.dp)) {
-            if (account != null) Text(stringResource(R.string.signed_in, account), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-            Text(if (token == null) stringResource(R.string.token_first) else describe(answer), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
             val wide = Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            if (token == null) Button({ asking = true }, wide) { Text(stringResource(R.string.add_token)) }
-            else OutlinedButton({ tries++ }, wide) { Text(stringResource(R.string.refresh)) }
+            OutlinedCard(Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                    Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
+                        if (account != null) Text(stringResource(R.string.signed_in, account), style = MaterialTheme.typography.titleMedium)
+                        Text(if (token == null) stringResource(R.string.token_first) else describe(answer), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                    }
+                    if (token != null && answer == null) {
+                        LinearProgressIndicator(Modifier.fillMaxWidth().clearAndSetSemantics {})
+                    } else if (answer is Kaggle.Hours) {
+                        val h = answer as Kaggle.Hours
+                        val fraction = if (h.total > 0.0) (h.left / h.total).toFloat().coerceIn(0f, 1f) else 0f
+                        LinearProgressIndicator({ fraction }, Modifier.fillMaxWidth().clearAndSetSemantics {})
+                    }
+                    if (token == null) Button({ asking = true }, wide) { Text(stringResource(R.string.add_token)) }
+                    else OutlinedButton({ tries++ }, wide) { Text(stringResource(R.string.refresh)) }
+                }
+            }
             Text(stringResource(R.string.kaggle_status), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
-            if (sent.isEmpty()) Text(stringResource(R.string.kaggle_nothing_sent))
+            if (sent.isEmpty()) Text(stringResource(R.string.kaggle_nothing_sent), color = MaterialTheme.colorScheme.onSurfaceVariant)
             for ((voice, job, work) in sent) {
                 val name = name(voice, job)
-                Text(name + "\n" + stringResource(
+                val busy = work.step in Cloner.BUSY
+                val statusText = stringResource(
                     when (work.step) {
                         Cloner.Step.PACKING, Cloner.Step.SENDING -> R.string.status_sending
                         Cloner.Step.WORKING -> if (cloner.waiting(voice, job)) R.string.status_waiting else R.string.status_working
                         Cloner.Step.DONE -> when (job) { Job.CLONE -> if (voice.kind == Kind.DESCRIPTION) R.string.status_design_done else R.string.status_done; Job.CUT -> R.string.status_cut_done; Job.SPEECH -> R.string.status_speech_done; Job.TRAINING -> R.string.status_training_done }
                         Cloner.Step.FAILED -> R.string.status_failed
                     },
-                ), Modifier.semantics { liveRegion = LiveRegionMode.Polite })
-                if (work.slug.isNotEmpty() && token != null) OutlinedButton({ onLogs(voice, job) }, wide) { Text(stringResource(R.string.kaggle_logs_of, name)) }
+                )
+                OutlinedCard(Modifier.fillMaxWidth()) {
+                    Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                        Column(Modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(4.dp)) {
+                            Text(name, style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                statusText,
+                                color = when (work.step) {
+                                    Cloner.Step.FAILED -> MaterialTheme.colorScheme.error
+                                    Cloner.Step.DONE -> MaterialTheme.colorScheme.primary
+                                    else -> MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                        if (busy) LinearProgressIndicator(Modifier.fillMaxWidth().clearAndSetSemantics {})
+                        if (work.slug.isNotEmpty() && token != null) OutlinedButton({ onLogs(voice, job) }, wide) { Text(stringResource(R.string.kaggle_logs_of, name)) }
+                    }
+                }
             }
         }
     }
@@ -168,10 +206,20 @@ internal fun LogScreen(voice: Voice, job: Job, cloner: Cloner, onBack: () -> Uni
                 },
                 side.semantics { liveRegion = LiveRegionMode.Polite },
             )
+            if (problem == null && shown == null) LinearProgressIndicator(side.clearAndSetSemantics {})
             OutlinedButton({ tries++ }, side.heightIn(min = 56.dp)) { Text(stringResource(R.string.refresh)) }
+            val currentWork = cloner.work(voice, job)
+            if (currentWork != null && currentWork.user.isNotEmpty() && currentWork.slug.isNotEmpty()) {
+                OutlinedButton({ openExternal(context, "https://www.kaggle.com/code/${currentWork.user}/${currentWork.slug}") }, side.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.open_kaggle_script))
+                }
+            }
             // All lines from the first to the last, whatever is shown: that is what a developer needs
             val whole = lines?.takeIf { it.isNotEmpty() }?.joinToString("\n") { "%d:%02d %s".format(java.util.Locale.ROOT, it.seconds / 60, it.seconds % 60, it.text) }
             if (whole != null) {
+                Surface(side, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                    Text(stringResource(R.string.kaggle_log_privacy), Modifier.padding(12.dp), style = MaterialTheme.typography.bodySmall)
+                }
                 Row(side, Arrangement.spacedBy(8.dp)) {
                     val half = Modifier.weight(1f).heightIn(min = 56.dp)
                     OutlinedButton({ copied = copyText(context, whole) }, half) { Text(stringResource(R.string.copy_logs)) }

@@ -110,6 +110,9 @@ class OldRecordings(app: Application) : AndroidViewModel(app) {
             return null
         }
         if (kinds?.isEmpty() == true) return R.string.old_no_sound
+        val usable = target.parentFile?.usableSpace ?: Long.MAX_VALUE
+        val cap = minOf(left, (usable - (16L shl 20)).coerceAtLeast(0L))
+        if (cap <= 0L) return R.string.old_too_large
         app.contentResolver.openInputStream(uri)!!.use { from ->
             target.outputStream().use { out ->
                 val buffer = ByteArray(1 shl 16)
@@ -118,7 +121,7 @@ class OldRecordings(app: Application) : AndroidViewModel(app) {
                     val n = from.read(buffer)
                     if (n < 0) break
                     size += n
-                    if (size > left) return R.string.old_too_large
+                    if (size > cap) return R.string.old_too_large
                     out.write(buffer, 0, n)
                 }
                 if (size == 0L) return R.string.old_unreadable
@@ -127,7 +130,7 @@ class OldRecordings(app: Application) : AndroidViewModel(app) {
         return null
     }
 
-    /** The kinds of what is in a file; null when the phone cannot read it, but Kaggle perhaps can. */
+    /** The track MIME types in a file; null when the phone cannot inspect it. Video files still require on-device extraction so the picture never leaves the phone. */
     private fun tracks(uri: Uri): List<String>? {
         val extractor = MediaExtractor()
         return try {
@@ -148,10 +151,18 @@ class OldRecordings(app: Application) : AndroidViewModel(app) {
             extractor.setDataSource(getApplication<Application>(), uri, null)
             val track = (0 until extractor.trackCount).first { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)!!.startsWith("audio/") }
             val format = extractor.getTrackFormat(track)
+            val mime = format.getString(MediaFormat.KEY_MIME).orEmpty()
             extractor.selectTrack(track)
-            val web = format.getString(MediaFormat.KEY_MIME) in listOf("audio/opus", "audio/vorbis")
+            val usable = target.parentFile?.usableSpace ?: Long.MAX_VALUE
+            val cap = minOf(left, (usable - (16L shl 20)).coerceAtLeast(0L))
+            if (cap <= 0L) throw IOException("not enough space")
+            val web = mime in listOf("audio/opus", "audio/vorbis")
             muxer = MediaMuxer(target.path, if (web) MediaMuxer.OutputFormat.MUXER_OUTPUT_WEBM else MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4)
-            val to = muxer.addTrack(format)
+            val to = try {
+                muxer.addTrack(format)
+            } catch (e: Exception) {
+                throw IOException("unsupported audio codec: $mime", e)
+            }
             muxer.start()
             val size = if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE).coerceIn(1 shl 16, 1 shl 23) else 1 shl 20
             val buffer = ByteBuffer.allocate(size)
@@ -163,7 +174,7 @@ class OldRecordings(app: Application) : AndroidViewModel(app) {
                 info.set(0, n, extractor.sampleTime, MediaCodec.BUFFER_FLAG_KEY_FRAME)
                 muxer.writeSampleData(to, buffer, info)
                 written += n
-                if (written > left) throw IOException("too large")
+                if (written > cap) throw IOException("too large")
                 extractor.advance()
             }
             if (written == 0L) throw IOException("no sound in the track")

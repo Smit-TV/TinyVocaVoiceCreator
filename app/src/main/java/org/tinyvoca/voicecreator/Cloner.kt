@@ -149,6 +149,34 @@ class Cloner(app: Application) : AndroidViewModel(app) {
 
     private val lastLog = HashMap<String, Long>()
 
+    /** Rotation-safe state for saving trained voices or earlier checkpoints to a document URI. */
+    private val pendingExports = HashMap<String, File>()
+    private val savingMessages = mutableStateMapOf<String, Int?>()
+    fun savingMessage(voice: Voice, step: Int? = null): Int? = savingMessages[exportKey(voice, step)]
+    fun clearSavingMessage(voice: Voice, step: Int? = null) { savingMessages.remove(exportKey(voice, step)) }
+    fun setSavingMessage(voice: Voice, step: Int?, message: Int?) { savingMessages[exportKey(voice, step)] = message }
+    fun setPendingExport(voice: Voice, step: Int?, file: File) { pendingExports[exportKey(voice, step)] = file }
+    fun pendingExport(voice: Voice, step: Int?): File? = pendingExports[exportKey(voice, step)] ?: if (step == null) trained(voice) else null
+    private fun exportKey(voice: Voice, step: Int?) = "${voice.id}:${step ?: "final"}"
+
+    fun saveVoice(voice: Voice, step: Int?, target: android.net.Uri) {
+        val from = pendingExport(voice, step)
+        if (from == null || !from.exists()) {
+            setSavingMessage(voice, step, R.string.training_not_saved)
+            return
+        }
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    getApplication<Application>().contentResolver.openOutputStream(target, "wt")!!.use { out ->
+                        from.inputStream().use { it.copyTo(out) }
+                    }
+                }.onFailure { Logs.add("saving voice failed", it) }.isSuccess
+            }
+            setSavingMessage(voice, step, if (ok) R.string.training_saved else R.string.training_not_saved)
+        }
+    }
+
     /** The log grows, so it is not read each time the status is. */
     private suspend fun listen(voice: Voice, token: String, work: Work) {
         val now = System.currentTimeMillis()
@@ -299,11 +327,32 @@ class Cloner(app: Application) : AndroidViewModel(app) {
             begun[key] = status.isNotEmpty() && status != "QUEUED"  // Kaggle leaves out what is zero, and QUEUED is
             when (status) {
                 "COMPLETE" -> {
-                    val new = File(folder(key).path + ".new").apply { deleteRecursively(); mkdirs() }
+                    val target = folder(key)
+                    val new = File(target.path + ".new").apply { deleteRecursively(); mkdirs() }
+                    val backup = File(target.path + ".old")
                     Kaggle.download(token, work.user, work.slug, new, Regex("result\\.json|\\d+\\.flac" + when (job) { Job.TRAINING -> "|" + Regex.escape(VOICE) + "|" + TEST.pattern; Job.CUT -> "|\\d+\\.wav"; else -> "" }))
-                    withContext(Dispatchers.IO) { folder(key).deleteRecursively(); check(new.renameTo(folder(key))) }
-                    if (sentences(voice, job).isEmpty()) throw Kaggle.Failure(Kaggle.Problem.FAILED, "no sentences")
-                    if (job == Job.TRAINING && trained(voice) == null) throw Kaggle.Failure(Kaggle.Problem.FAILED, "no voice")
+                    withContext(Dispatchers.IO) {
+                        val validSentences = runCatching {
+                            val list = JSONObject(File(new, "result.json").readText()).getJSONArray("sentences")
+                            (0 until list.length()).any { File(new, list.getJSONObject(it).getString("file")).exists() }
+                        }.getOrDefault(false)
+                        if (!validSentences) {
+                            new.deleteRecursively()
+                            throw Kaggle.Failure(Kaggle.Problem.FAILED, "no sentences")
+                        }
+                        if (job == Job.TRAINING && !File(new, VOICE).exists()) {
+                            new.deleteRecursively()
+                            throw Kaggle.Failure(Kaggle.Problem.FAILED, "no voice")
+                        }
+                        backup.deleteRecursively()
+                        val hadOld = target.exists() && target.renameTo(backup)
+                        if (!new.renameTo(target)) {
+                            if (hadOld) backup.renameTo(target)
+                            new.deleteRecursively()
+                            throw Kaggle.Failure(Kaggle.Problem.FAILED, "could not save results")
+                        }
+                        backup.deleteRecursively()
+                    }
                     if (job == Job.TRAINING) withContext(Dispatchers.IO) { live(key).deleteRecursively() }
                     if (job == Job.CUT) useAll(voice)  // what was left out were other pieces
                     store(key, work.copy(step = Step.DONE))
@@ -352,6 +401,8 @@ class Cloner(app: Application) : AndroidViewModel(app) {
             live(key).deleteRecursively()
         }
         for (key in listOf(voice.id + HOURS, voice.id + STEPS)) { amounts.remove(key); prefs.edit().remove(key).apply() }
+        pendingExports.keys.removeAll { it.startsWith("${voice.id}:") }
+        savingMessages.keys.removeAll { it.startsWith("${voice.id}:") }
     }
 
     private fun store(id: String, work: Work) {
